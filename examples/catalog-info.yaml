@@ -1,0 +1,15 @@
+# Identity of one component, at the root of its repository. Standard Backstage fields only:
+# ARGOS reads metadata.name (component_id), spec.system and spec.owner, and never derives an
+# identity from a directory name. The annotation is optional and lists former names, so that
+# a rename does not look like a new component.
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: order-service
+  annotations:
+    argos.io/previous-ids: "orders"
+spec:
+  type: service
+  lifecycle: production
+  owner: group:team-orders
+  system: shop
