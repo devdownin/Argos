@@ -1,0 +1,92 @@
+# ARGOS
+
+**Design-to-runtime supervision for Kafka systems.** ARGOS checks that what runs in production is what
+the architecture said would run, and says so with evidence.
+
+[Français](README.fr.md) · [Concepts](docs/concepts.md) · [Quick start](#quick-start)
+
+## The problem
+
+An event-driven system is designed in one place and observed in another. Architecture documents
+name the topics, the consumers, the business keys and the non-functional requirements ("p95 under
+2 s from order to invoice"). Monitoring is configured by hand, somewhere else, and drifts. When an
+incident happens, nobody can say whether the system departed from its design or the design was
+wrong.
+
+## How ARGOS closes the loop
+
+ARGOS connects three open-source applications. Each one keeps its own job. The loop below is the
+target; [Status](#status) says what runs today.
+
+| Application | Role in ARGOS |
+|---|---|
+| [MyArchitect](https://github.com/devdownin/myarchitect) | **Design.** Reads the code and `catalog-info.yaml` of each repository, and exports a supervision manifest: identity, Kafka contracts, flows and typed NFRs, with a content hash |
+| [Kafka Explorer](https://github.com/devdownin/Kafkaexplorer) | **Observation.** Flink SQL on Kafka topics, metrics, flow tracing and deployment events, served to agents through a read-only MCP server |
+| [Kex](https://github.com/devdownin/Kex-anHarness) | **Supervision.** An agent that compares the manifest with what Explorer observes, proposes the monitoring it needs and acts only under a human-governed autonomy policy |
+
+```mermaid
+flowchart LR
+    R[Repositories<br/>code + catalog-info.yaml] --> M[MyArchitect<br/>supervision manifest]
+    M -- manifest, per commit --> K[Kex<br/>conformance]
+    E[Kafka Explorer<br/>metrics, flows, deployments] -- MCP, read-only --> K
+    K -- metric reconciliation --> E
+    K -- signed evidence --> M
+```
+
+1. **Declare.** Each repository carries a standard Backstage `catalog-info.yaml`. The component's
+   identity is declared there and never guessed from a directory name.
+2. **Export.** MyArchitect turns the design into a supervision manifest, hashed with RFC 8785 so
+   that an unchanged design keeps the same fingerprint.
+3. **Configure.** Kex proposes the metrics the manifest needs; a human approves; Explorer creates them
+   through an idempotent reconciliation endpoint.
+4. **Check.** Kex compares expected and observed behaviour, correlates drift with deployments, and
+   grades each finding from L0 to L4. Missing evidence is never read as a design fault.
+5. **Report.** Findings go back to MyArchitect as signed evidence, so the next architecture review
+   starts from facts.
+
+## Status
+
+ARGOS is being built in the open, step by step. What is available today:
+
+- the supervision manifest model, its JSON Schema and its content hash (MyArchitect);
+- the component identity read from `catalog-info.yaml` (MyArchitect);
+- `componentId` and `commit` on deployment events, and a demo deployment seeder (Kafka Explorer);
+- metrics managed by a reconciler, with five states and an idempotent batch endpoint (Kafka Explorer);
+- typed process observation (topics, consumer groups, business key, DLQ, component) (Kex).
+
+Next: the manifest export and import, the reconciliation workflow in Kex, then continuous
+conformance and signed evidence. Each step ships disabled by default.
+
+## Quick start
+
+Requirements: Docker with Compose, and a model key for the agent (OpenRouter or Anthropic).
+
+```bash
+git clone https://github.com/devdownin/Argos.git && cd Argos
+cp .env.example .env        # fill in the two tokens and the model key
+docker compose up -d
+```
+
+| Service | Address |
+|---|---|
+| Kafka Explorer | http://localhost:8080 |
+| Kex console | http://localhost:8081 (key: `KEX_AGENT_API_KEY`) |
+| MyArchitect MCP | http://localhost:8090/mcp |
+| Kafka | localhost:9092 |
+
+The stack pulls the `latest` published images: nothing is built. Pin versions in `.env` for a
+reproducible setup. By default MyArchitect describes the [`examples`](examples) folder; point
+`ARGOS_TARGET` at one of your repositories to describe it instead.
+
+Everything is bound to `127.0.0.1` and Explorer's MCP server accepts cleartext only because the stack
+is local. Do not expose it as is: see each application's security notes.
+
+## Examples
+
+- [`examples/catalog-info.yaml`](examples/catalog-info.yaml): the identity of one component.
+- [`examples/supervision-manifest.json`](examples/supervision-manifest.json): a manifest that follows
+  MyArchitect's schema, with its real content hash (the export itself is still to come).
+
+## License
+
+GPL-3.0. Each application keeps its own license.
