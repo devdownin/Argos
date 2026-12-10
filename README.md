@@ -52,9 +52,12 @@ ARGOS is being built in the open, step by step. What is available today:
 - the component identity read from `catalog-info.yaml` (MyArchitect);
 - `componentId` and `commit` on deployment events, and a demo deployment seeder (Kafka Explorer);
 - metrics managed by a reconciler, with five states and an idempotent batch endpoint (Kafka Explorer);
-- typed process observation (topics, consumer groups, business key, DLQ, component) (Kex).
+- typed process observation (topics, consumer groups, business key, DLQ, component) (Kex);
+- the supervision contract declared in `argos-supervision.yaml`, and the manifest export with its
+  hash (`myarchitec supervision-manifest`, MyArchitect);
+- a manifest repository and a "manifest published" topic in the quick-start stack.
 
-Next: the manifest export and import, the reconciliation workflow in Kex, then continuous
+Next: publishing manifests from CI, the import, the reconciliation workflow in Kex, then continuous
 conformance and signed evidence. Each step ships disabled by default.
 
 ## Quick start
@@ -72,6 +75,7 @@ docker compose up -d
 | Kafka Explorer | http://localhost:8080 |
 | Kex console | http://localhost:8081 (key: `KEX_AGENT_API_KEY`) |
 | MyArchitect MCP | http://localhost:8090/mcp |
+| Manifest repository | http://localhost:8095/manifests/ (writes: `ARGOS_MANIFESTS_TOKEN`) |
 | Kafka | localhost:9092 |
 
 The stack pulls the `latest` published images: nothing is built. Pin versions in `.env` for a
@@ -84,8 +88,10 @@ is local. Do not expose it as is: see each application's security notes.
 ## Examples
 
 - [`examples/catalog-info.yaml`](examples/catalog-info.yaml): the identity of one component.
-- [`examples/supervision-manifest.json`](examples/supervision-manifest.json): a manifest that follows
-  MyArchitect's schema, with its real content hash (the export itself is still to come).
+- [`examples/argos-supervision.yaml`](examples/argos-supervision.yaml): the supervision contract the
+  team declares: Kafka topics, flow links, NFRs and environments.
+- [`examples/supervision-manifest.json`](examples/supervision-manifest.json): the manifest MyArchitect
+  exports from those two files. `myarchitec supervision-manifest examples` gives the same content hash.
 
 ## License
 

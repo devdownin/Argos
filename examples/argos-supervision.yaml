@@ -1,0 +1,61 @@
+# The supervision contract of the component, next to its catalog-info.yaml. Everything here is
+# declared by the team: MyArchitect validates it, cites each line as the source, compares the
+# Kafka topics with what the code shows, and exports it as the supervision manifest
+# (`myarchitec supervision-manifest <repository>`). Nothing is inferred from the code.
+kafka:
+  produces:
+    - logical_topic: orders.created
+      event_type: OrderCreated
+      business_key_path: $.orderId
+  consumes:
+    - logical_topic: payments.confirmed
+      consumer_group: order-service
+      event_type: PaymentConfirmed
+
+flow_links:
+  - process_id: order-to-invoice
+    step_name: order-created
+    step_order: 1
+    output_topic: orders.created
+    business_key_path: $.orderId
+
+nfrs:
+  - id: NFR-LAT-01
+    type: kafka
+    metric: transit_latency
+    unit: ms
+    aggregation: p95
+    window: 5m
+    data_source: kafka_explorer
+    threshold: {comparator: lte, value: 2000}
+    criticality: high
+    applies_to: [prod]
+    min_coverage: {min_messages: 100, min_keys: 50}
+  # No data_source: nothing measures it yet, so it stays visible as NON_SUPERVISED.
+  - id: NFR-CPU-01
+    type: infrastructure
+    metric: cpu_usage
+    unit: ratio
+    aggregation: avg
+    window: 15m
+    threshold: {comparator: lt, value: 0.8}
+    criticality: medium
+  - id: NFR-O2I-01
+    type: business
+    scope: process
+    process_id: order-to-invoice
+    metric: order_to_invoice_delay
+    unit: s
+    aggregation: p99
+    window: 1h
+    data_source: business_events
+    threshold: {comparator: lte, value: 3600}
+    criticality: critical
+
+environments:
+  prod:
+    topic_prefix: prod.
+    topics:
+      payments.confirmed: legacy.payments-confirmed
+  staging:
+    topic_prefix: stg.

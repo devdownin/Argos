@@ -7,6 +7,7 @@
 # Kafka Explorer   http://localhost:8080
 # Kex agent        http://localhost:8081   (API key: KEX_AGENT_API_KEY)
 # MyArchitect MCP  http://localhost:8090/mcp
+# Manifests        http://localhost:8095/manifests/   (writes: ARGOS_MANIFESTS_TOKEN)
 services:
   kafka:
     image: ${KAFKA_IMAGE:-apache/kafka:4.4.0}
@@ -110,6 +111,39 @@ services:
     stop_grace_period: 35s
     restart: unless-stopped
 
+  # The manifest repository: one immutable supervision manifest per component and commit, read by
+  # Kex to catch up on what it missed. Writes need ARGOS_MANIFESTS_TOKEN; without it they are refused.
+  manifests:
+    image: ${MANIFESTS_IMAGE:-nginx:stable-alpine}
+    # The volume is created by root: hand it to the worker user before nginx starts.
+    entrypoint: ["/bin/sh", "-c", "mkdir -p /srv/manifests && chown nginx:nginx /srv/manifests && exec /docker-entrypoint.sh nginx -g 'daemon off;'"]
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${MANIFESTS_PORT:-8095}:8080"
+    environment:
+      ARGOS_MANIFESTS_TOKEN: ${ARGOS_MANIFESTS_TOKEN:-}
+    volumes:
+      - ./stack/manifests/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - manifests:/srv/manifests
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # One-shot: the "manifest published" topic, keyed by component_id and compacted. It says that a
+  # manifest exists; the manifest itself lives in the repository above.
+  argos-topics:
+    image: ${KAFKA_IMAGE:-apache/kafka:4.4.0}
+    depends_on:
+      kafka:
+        condition: service_healthy
+    command: ["/opt/kafka/bin/kafka-topics.sh", "--bootstrap-server", "kafka:29092", "--create", "--if-not-exists",
+              "--topic", "${ARGOS_MANIFESTS_TOPIC:-argos.manifests.published}", "--partitions", "1",
+              "--replication-factor", "1", "--config", "cleanup.policy=compact"]
+    restart: "no"
+
 volumes:
   audit_output:
   kex_state:
+  manifests:

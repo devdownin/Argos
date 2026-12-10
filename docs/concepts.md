@@ -31,6 +31,36 @@ Le manifeste porte une **empreinte** (`content_hash`) calculée sur sa forme can
 Les champs d'origine en sont exclus : un commit qui ne change pas la conception garde la même
 empreinte, et Kex n'a rien à reconfigurer. Le schéma JSON est publié par MyArchitect.
 
+## Dépôt des manifestes et événement « manifeste publié »
+
+Un manifeste publié est rangé dans le **dépôt des manifestes**, un fichier par composant et par
+commit : `/manifests/<component_id>/<commit>.json`. Un fichier publié n'est jamais remplacé : le
+contrat d'un commit ne change pas après coup, et une deuxième publication du même commit reçoit un
+`409`, que l'éditeur traite comme un rejeu. Le dépôt garde ainsi tout l'historique, et Kex y rattrape
+ce qu'il a manqué pendant un arrêt.
+
+Chaque publication est annoncée sur le topic `argos.manifests.published` (compacté). La clé du
+message est le `component_id`, et la valeur suit ce format :
+
+```json
+{
+  "component_id": "order-service",
+  "commit": "3f2a9c1",
+  "content_hash": "sha256:5f4ac75d…",
+  "schema_version": "1.0.0",
+  "location": "/manifests/order-service/3f2a9c1.json",
+  "published_at": "2026-12-10T12:00:00Z"
+}
+```
+
+L'événement dit seulement qu'un manifeste existe. Le manifeste lui-même se lit dans le dépôt, et
+c'est son `content_hash` qui dit si le contrat a changé.
+
+Dans la pile de démarrage, le dépôt est un serveur nginx (`manifests`, port 8095). La lecture y est
+libre ; l'écriture exige `ARGOS_MANIFESTS_TOKEN` et est refusée si ce jeton est vide. Un dépôt Git
+dédié ou un stockage objet tiennent le même rôle en production, à condition de garder les mêmes
+règles : un fichier par commit, jamais réécrit.
+
 ## Exigence non fonctionnelle typée
 
 Une ENF n'est utile à la supervision que si elle dit ce qu'il faut mesurer et où. Chaque ENF a un

@@ -52,9 +52,12 @@ ARGOS se construit en public, étape par étape. Disponible aujourd'hui :
 - l'identité du composant lue dans `catalog-info.yaml` (MyArchitect) ;
 - `componentId` et `commit` dans les événements de déploiement, et un jeu de déploiements de démo (Kafka Explorer) ;
 - les métriques gérées par un réconciliateur, avec cinq états et un point d'entrée idempotent par lot (Kafka Explorer) ;
-- l'observation typée des processus : topics, groupes, clé métier, DLQ, composant (Kex).
+- l'observation typée des processus : topics, groupes, clé métier, DLQ, composant (Kex) ;
+- le contrat de supervision déclaré dans `argos-supervision.yaml`, et l'export du manifeste avec son
+  empreinte (`myarchitec supervision-manifest`, MyArchitect) ;
+- un dépôt des manifestes et un topic « manifeste publié » dans la pile de démarrage.
 
-Ensuite : l'export et l'import du manifeste, la réconciliation dans Kex, puis la conformité continue
+Ensuite : la publication des manifestes en CI, l'import, la réconciliation dans Kex, puis la conformité continue
 et les preuves signées. Chaque étape arrive désactivée par défaut.
 
 ## Démarrage rapide
@@ -72,6 +75,7 @@ docker compose up -d
 | Kafka Explorer | http://localhost:8080 |
 | Console Kex | http://localhost:8081 (clé : `KEX_AGENT_API_KEY`) |
 | MCP MyArchitect | http://localhost:8090/mcp |
+| Dépôt des manifestes | http://localhost:8095/manifests/ (écriture : `ARGOS_MANIFESTS_TOKEN`) |
 | Kafka | localhost:9092 |
 
 La pile tire les images publiées `latest` : rien n'est construit. Fixer les versions dans `.env` pour
@@ -84,8 +88,11 @@ est locale. Ne l'exposez pas telle quelle : voir les notes de sécurité de chaq
 ## Exemples
 
 - [`examples/catalog-info.yaml`](examples/catalog-info.yaml) : l'identité d'un composant.
-- [`examples/supervision-manifest.json`](examples/supervision-manifest.json) : un manifeste conforme au
-  schéma de MyArchitect, avec sa véritable empreinte (l'export lui-même reste à venir).
+- [`examples/argos-supervision.yaml`](examples/argos-supervision.yaml) : le contrat de supervision que
+  l'équipe déclare : topics Kafka, liens de flux, ENF et environnements.
+- [`examples/supervision-manifest.json`](examples/supervision-manifest.json) : le manifeste que
+  MyArchitect exporte de ces deux fichiers. `myarchitec supervision-manifest examples` donne la même
+  empreinte.
 
 ## Licence
 

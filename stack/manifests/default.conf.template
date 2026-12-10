@@ -1,0 +1,61 @@
+# ARGOS manifest repository (demo): one immutable file per component and commit.
+#
+#   GET  /manifests/                                   JSON listing of components
+#   GET  /manifests/<component_id>/                    JSON listing of its manifests
+#   GET  /manifests/<component_id>/<commit>.json       one manifest
+#   PUT  /manifests/<component_id>/<commit>.json       publish (bearer token), 409 if it exists
+#
+# A manifest is never overwritten: a commit's contract does not change after the fact, and a
+# second publication of the same commit is a replay the publisher answers itself.
+server {
+    listen 8080;
+    client_max_body_size 2m;
+
+    location = /health {
+        return 200 "ok\n";
+    }
+
+    location /manifests/ {
+        root /srv;
+        autoindex on;
+        autoindex_format json;
+        dav_methods PUT;
+        create_full_put_path on;
+        dav_access user:rw group:r all:r;
+
+        limit_except GET HEAD PUT {
+            deny all;
+        }
+
+        set $write 0;
+        if ($request_method = PUT) {
+            set $write 1;
+        }
+        set $token "${ARGOS_MANIFESTS_TOKEN}";
+        # No token configured: writes are refused, never open.
+        set $guard "${write}:${token}";
+        if ($guard = "1:") {
+            return 503;
+        }
+        set $check "${write}";
+        if ($http_authorization != "Bearer $token") {
+            set $check "${write}denied";
+        }
+        if ($check = "1denied") {
+            return 401;
+        }
+        if ($request_uri !~ "^/manifests/[a-z0-9][a-z0-9._-]*/[A-Za-z0-9:._-]+\.json$") {
+            set $write "${write}bad";
+        }
+        if ($write = "1bad") {
+            return 400;
+        }
+        set $existing "${write}";
+        if (-f $request_filename) {
+            set $existing "${write}exists";
+        }
+        if ($existing = "1exists") {
+            return 409;
+        }
+    }
+}
