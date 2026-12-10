@@ -3,7 +3,7 @@
 **Design-to-runtime supervision for Kafka systems.** ARGOS checks that what runs in production is what
 the architecture said would run, and says so with evidence.
 
-[Français](README.fr.md) · [Concepts](docs/concepts.md) · [Quick start](#quick-start)
+[Website](https://devdownin.github.io/Argos/) · [Français](README.fr.md) · [Concepts](docs/concepts.md) · [Quick start](#quick-start)
 
 ## The problem
 
@@ -46,19 +46,25 @@ flowchart LR
 
 ## Status
 
-ARGOS is being built in the open, step by step. What is available today:
+ARGOS is being built in the open, step by step. Every step ships **disabled by default**.
 
-- the supervision manifest model, its JSON Schema and its content hash (MyArchitect);
-- the component identity read from `catalog-info.yaml` (MyArchitect);
-- `componentId` and `commit` on deployment events, and a demo deployment seeder (Kafka Explorer);
-- metrics managed by a reconciler, with five states and an idempotent batch endpoint (Kafka Explorer);
-- typed process observation (topics, consumer groups, business key, DLQ, component) (Kex);
-- the supervision contract declared in `argos-supervision.yaml`, and the manifest export with its
-  hash (`myarchitec supervision-manifest`, MyArchitect);
-- a manifest repository and a "manifest published" topic in the quick-start stack.
+| Step | What runs today | Where |
+|---|---|---|
+| Declare | Component identity in `catalog-info.yaml`, at any depth of a monorepo; the supervision contract (Kafka topics, flow links, typed NFRs, environments) in `argos-supervision.yaml` | MyArchitect |
+| Suggest | NFR candidates read from the configuration thresholds (`propose_nfr_candidates`), to be validated by a person before they enter the contract | MyArchitect |
+| Export | `myarchitec supervision-manifest`: one manifest per declared component, RFC 8785 content hash, refusal with reasons | MyArchitect |
+| Publish | `myarchitec publish-manifests` and the reusable `supervision-manifest.yml` workflow: export, keyless Sigstore signature, immutable upload, "manifest published" event | MyArchitect, this stack |
+| Receive | Manifests received by API, by event and by catch-up after a restart; hash recomputed, never trusted | Kex |
+| Reconcile the architecture | Expected graph of all current manifests, with conflicts named (consumer without producer, shared consumer group…) | Kex |
+| Approve | One proposal per component and commit; approved by an ADMIN or by the component's declared owner, never by whoever applies it | Kex |
+| Apply | Approved proposals applied to Explorer as managed metrics, verified by read-back, resumed without duplicates; drift reported | Kex, Kafka Explorer |
+| Measure ARGOS itself | `kex_argos_*` metrics: manifest freshness, approval delay, reconciliation outcome and lead time, drift | Kex |
+| Kafka landscape | `myarchitec kafka-landscape`: topics, producers, consumers and groups across many repositories | MyArchitect |
 
-Next: publishing manifests from CI, the import, the reconciliation workflow in Kex, then continuous
-conformance and signed evidence. Each step ships disabled by default.
+In review: the console panel where proposals are approved and applied (Kex PR #336). Next: continuous
+conformance, findings graded L0 to L4, and signed evidence sent back to MyArchitect.
+
+[docs/supervision-loop.md](docs/supervision-loop.md) explains how to turn the loop on.
 
 ## Quick start
 
