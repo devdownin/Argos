@@ -3,7 +3,7 @@
 **La supervision des systèmes Kafka, de la conception à l'exécution.** ARGOS vérifie que ce qui
 tourne en production est bien ce que l'architecture avait prévu, et le dit preuves à l'appui.
 
-[English](README.md) · [Concepts](docs/concepts.md) · [Démarrage rapide](#démarrage-rapide)
+[Site](https://devdownin.github.io/Argos/) · [English](README.md) · [Concepts](docs/concepts.md) · [Démarrage rapide](#démarrage-rapide)
 
 ## Le problème
 
@@ -44,21 +44,28 @@ flowchart LR
 5. **Restituer.** Les constats reviennent à MyArchitect sous forme de preuves signées : la revue
    d'architecture suivante part des faits.
 
-## État d'avancement
+## État
 
-ARGOS se construit en public, étape par étape. Disponible aujourd'hui :
+ARGOS se construit à découvert, étape par étape. Chaque étape arrive **désactivée par défaut**.
 
-- le modèle du manifeste de supervision, son schéma JSON et son empreinte (MyArchitect) ;
-- l'identité du composant lue dans `catalog-info.yaml` (MyArchitect) ;
-- `componentId` et `commit` dans les événements de déploiement, et un jeu de déploiements de démo (Kafka Explorer) ;
-- les métriques gérées par un réconciliateur, avec cinq états et un point d'entrée idempotent par lot (Kafka Explorer) ;
-- l'observation typée des processus : topics, groupes, clé métier, DLQ, composant (Kex) ;
-- le contrat de supervision déclaré dans `argos-supervision.yaml`, et l'export du manifeste avec son
-  empreinte (`myarchitec supervision-manifest`, MyArchitect) ;
-- un dépôt des manifestes et un topic « manifeste publié » dans la pile de démarrage.
+| Étape | Ce qui tourne aujourd'hui | Où |
+|---|---|---|
+| Déclarer | Identité du composant dans `catalog-info.yaml`, à toute profondeur d'un monodépôt ; contrat de supervision (topics Kafka, liens de flux, ENF typées, environnements) dans `argos-supervision.yaml` | MyArchitect |
+| Suggérer | ENF candidates tirées des seuils de configuration (`propose_nfr_candidates`), à valider par une personne avant d'entrer dans le contrat | MyArchitect |
+| Exporter | `myarchitec supervision-manifest` : un manifeste par composant déclaré, empreinte RFC 8785, refus motivé | MyArchitect |
+| Publier | `myarchitec publish-manifests` et le workflow réutilisable `supervision-manifest.yml` : export, signature Sigstore sans clé, dépôt immuable, événement « manifeste publié » | MyArchitect, cette pile |
+| Recevoir | Manifestes reçus par API, par événement et par rattrapage après un arrêt ; empreinte recalculée, jamais crue | Kex |
+| Réconcilier l'architecture | Graphe attendu de tous les manifestes en vigueur, incompatibilités nommées (consommateur sans producteur, groupe partagé…) | Kex |
+| Valider | Une proposition par composant et par commit, approuvée par un ADMIN ou par le propriétaire déclaré du composant, jamais par celui qui l'applique | Kex |
+| Appliquer | Propositions approuvées appliquées à Explorer en métriques gérées, vérifiées par relecture, reprises sans doublon ; dérive signalée | Kex, Kafka Explorer |
+| Mesurer ARGOS | Métriques `kex_argos_*` : fraîcheur des manifestes, délai d'approbation, issue et délai des réconciliations, dérive | Kex |
+| Vue Kafka transverse | `myarchitec kafka-landscape` : topics, producteurs, consommateurs et groupes sur plusieurs dépôts | MyArchitect |
 
-Ensuite : la publication des manifestes en CI, l'import, la réconciliation dans Kex, puis la conformité continue
-et les preuves signées. Chaque étape arrive désactivée par défaut.
+En revue : le panneau de console où l'on tranche et applique les propositions (Kex PR #336). Ensuite :
+la conformité continue, la qualification L0–L4 des constats et les preuves signées renvoyées à
+MyArchitect.
+
+[docs/supervision-loop.md](docs/supervision-loop.md) explique comment allumer la boucle.
 
 ## Démarrage rapide
 

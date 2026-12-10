@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ARGOS — design-to-runtime supervision for Kafka systems</title>
+  <meta name="description" content="ARGOS checks that what runs on Kafka is what the architecture said would run, and says so with evidence. MyArchitect, Kafka Explorer and Kex, in one loop.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav>
+    <div class="wrap">
+      <a class="brand" href="#">ARGOS</a>
+      <span class="links">
+        <a href="#loop">The loop</a>
+        <a href="#apps">Applications</a>
+        <a href="#status">Status</a>
+        <a href="#docs">Docs</a>
+        <a class="cta" href="#quickstart">Quick start</a>
+      </span>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="wrap">
+      <span class="eyebrow">Open source · Kafka · MCP · human-governed</span>
+      <h1>Supervise what you <span>designed</span>,<br>not what you remembered to monitor.</h1>
+      <p class="lead">ARGOS checks that what runs on Kafka is what the architecture said would run, and says so
+        with evidence. The design is read from each repository, turned into a signed supervision manifest,
+        and applied to monitoring only after a person approves it.</p>
+      <div class="actions">
+        <a class="cta" href="#quickstart">Start the stack</a>
+        <a class="cta ghost" href="https://github.com/devdownin/Argos">View on GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <section id="problem">
+    <div class="wrap">
+      <div class="kicker">The problem</div>
+      <h2>Designed in one place, observed in another</h2>
+      <p class="intro">Architecture documents name the topics, the consumers, the business keys and the
+        non-functional requirements ("p95 under 2 s from order to invoice"). Monitoring is configured by hand,
+        somewhere else, and drifts. When an incident happens, nobody can say whether the system departed from
+        its design or the design was wrong.</p>
+    </div>
+  </section>
+
+  <section id="loop">
+    <div class="wrap">
+      <div class="kicker">How ARGOS closes the loop</div>
+      <h2>From a merge to a verified metric</h2>
+      <p class="intro">Each step is explicit, each step ships disabled by default, and nothing a repository
+        declares reaches monitoring without a human.</p>
+      <ol class="loop">
+        <li><strong>Declare</strong><span>Identity in a Backstage <code>catalog-info.yaml</code>; Kafka contracts, flows and typed NFRs in <code>argos-supervision.yaml</code>.</span></li>
+        <li><strong>Export</strong><span>MyArchitect builds one manifest per component, hashed with RFC 8785.</span></li>
+        <li><strong>Publish</strong><span>CI signs it with Sigstore and stores it, immutable, per component and commit.</span></li>
+        <li><strong>Receive</strong><span>Kex recomputes the hash, assembles the expected architecture and names conflicts.</span></li>
+        <li><strong>Approve</strong><span>An ADMIN or the component's declared owner approves. The approver never applies.</span></li>
+        <li><strong>Apply &amp; verify</strong><span>Metrics are reconciled into Kafka Explorer, read back, and watched for drift.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="apps">
+    <div class="wrap">
+      <div class="kicker">Three applications, one job each</div>
+      <h2>Design, observation, supervision</h2>
+      <div class="grid">
+        <div class="card">
+          <div class="role">Design</div>
+          <h3><a href="https://devdownin.github.io/myarchitect/">MyArchitect</a></h3>
+          <p>Reads code, <code>catalog-info.yaml</code> and <code>argos-supervision.yaml</code>. Exports and publishes
+            the supervision manifest, suggests NFR candidates from configuration thresholds, maps Kafka across
+            many repositories.</p>
+        </div>
+        <div class="card">
+          <div class="role">Observation</div>
+          <h3><a href="https://github.com/devdownin/Kafkaexplorer">Kafka Explorer</a></h3>
+          <p>Flink SQL on Kafka topics, metrics, flow tracing and deployment events, served through a read-only
+            MCP server. Holds the managed metrics through an idempotent reconciliation endpoint.</p>
+        </div>
+        <div class="card">
+          <div class="role">Supervision</div>
+          <h3><a href="https://devdownin.github.io/Kex-anHarness/">Kex</a></h3>
+          <p>A governed agent. Receives manifests, reconciles the expected architecture, turns each manifest into a
+            proposal, applies approved ones to Explorer and reports drift.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="status">
+    <div class="wrap">
+      <div class="kicker">Status</div>
+      <h2>What runs today</h2>
+      <p class="intro">ARGOS is built in the open, step by step.</p>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>Step</th><th>What it does</th><th>Where</th><th></th></tr></thead>
+        <tbody>
+          <tr><td>Declare</td><td>Component identity in <code>catalog-info.yaml</code>, at any depth of a monorepo; supervision contract in <code>argos-supervision.yaml</code></td><td>MyArchitect</td><td><span class="badge ok">available</span></td></tr>
+          <tr><td>Suggest</td><td><code>propose_nfr_candidates</code>: NFR candidates from configuration thresholds, validated by a person</td><td>MyArchitect</td><td><span class="badge ok">available</span></td></tr>
+          <tr><td>Export</td><td><code>myarchitec supervision-manifest</code>: one manifest per declared component, content hash, refusal with reasons</td><td>MyArchitect</td><td><span class="badge ok">available</span></td></tr>
+          <tr><td>Publish</td><td><code>myarchitec publish-manifests</code> and the reusable workflow: Sigstore signature, immutable upload, "manifest published" event</td><td>MyArchitect, this stack</td><td><span class="badge ok">available</span></td></tr>
+          <tr><td>Receive</td><td>By API, by event, and by catch-up after a restart; hash recomputed, never trusted</td><td>Kex</td><td><span class="badge ok">available</span></td></tr>
+          <tr><td>Reconcile the architecture</td><td>Expected graph of current manifests; consumer without producer, shared consumer group… named with the components touched</td><td>Kex</td><td><span class="badge ok">available</span></td></tr>
+          <tr><td>Approve</td><td>One proposal per component and commit; ADMIN or declared owner; persisted transitions</td><td>Kex</td><td><span class="badge ok">available</span></td></tr>
+          <tr><td>Apply</td><td>Managed metrics in Explorer, verified by read-back, resumed without duplicates; drift reported</td><td>Kex, Explorer</td><td><span class="badge ok">available</span></td></tr>
+          <tr><td>Measure ARGOS</td><td><code>kex_argos_*</code>: manifest freshness, approval delay, reconciliation outcome and lead time, drift</td><td>Kex</td><td><span class="badge ok">available</span></td></tr>
+          <tr><td>Kafka landscape</td><td><code>myarchitec kafka-landscape</code>: topics, producers, consumers and groups across repositories</td><td>MyArchitect</td><td><span class="badge ok">available</span></td></tr>
+          <tr><td>Console</td><td>Approve, apply and follow drift from Kex's <em>Décisions &amp; approbations</em> screen</td><td>Kex</td><td><span class="badge wip">in review</span></td></tr>
+          <tr><td>Conformance</td><td>Expected × observed, findings graded L0 to L4, never blamed on the design for lack of evidence</td><td>Kex</td><td><span class="badge next">next</span></td></tr>
+          <tr><td>Evidence</td><td>Findings sent back to MyArchitect, signed with Ed25519</td><td>Kex, MyArchitect</td><td><span class="badge next">next</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="quickstart">
+    <div class="wrap">
+      <div class="kicker">Quick start</div>
+      <h2>The three applications on one broker</h2>
+      <p class="intro">Requirements: Docker with Compose, and a model key for the agent (OpenRouter or Anthropic).
+        The stack pulls published images: nothing is built.</p>
+<pre><code>git clone https://github.com/devdownin/Argos.git &amp;&amp; cd Argos
+cp .env.example .env        # fill in the two tokens and the model key
+docker compose up -d</code></pre>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>Service</th><th>Address</th></tr></thead>
+        <tbody>
+          <tr><td>Kafka Explorer</td><td><code>http://localhost:8080</code></td></tr>
+          <tr><td>Kex console</td><td><code>http://localhost:8081</code> (key: <code>KEX_AGENT_API_KEY</code>)</td></tr>
+          <tr><td>MyArchitect MCP</td><td><code>http://localhost:8090/mcp</code></td></tr>
+          <tr><td>Manifest repository</td><td><code>http://localhost:8095/manifests/</code> (writes: <code>ARGOS_MANIFESTS_TOKEN</code>)</td></tr>
+          <tr><td>Kafka</td><td><code>localhost:9092</code></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="note">The ARGOS loop is off in this stack. <a href="https://github.com/devdownin/Argos/blob/main/docs/supervision-loop.md">Turning the loop on</a>
+        walks through declaring a component, publishing its manifest and enabling reception, proposals and
+        reconciliation. Everything is bound to <code>127.0.0.1</code>: do not expose the stack as is.</p>
+    </div>
+  </section>
+
+  <section id="docs">
+    <div class="wrap">
+      <div class="kicker">Read more</div>
+      <h2>Documentation</h2>
+      <div class="grid">
+        <div class="card"><h3><a href="https://github.com/devdownin/Argos/blob/main/docs/concepts.md">Concepts</a></h3><p>Identity, manifest, proposal, managed metric, drift: each notion defined once (French).</p></div>
+        <div class="card"><h3><a href="https://github.com/devdownin/Argos/blob/main/docs/supervision-loop.md">Turning the loop on</a></h3><p>Properties, API calls and <code>kex_argos_*</code> metrics, step by step (French).</p></div>
+        <div class="card"><h3><a href="https://github.com/devdownin/Argos/tree/main/examples">Examples</a></h3><p>A <code>catalog-info.yaml</code>, an <code>argos-supervision.yaml</code> and the manifest exported from them.</p></div>
+        <div class="card"><h3><a href="https://github.com/devdownin/myarchitect/blob/main/docs/supervision-manifest.md">Manifest rules</a></h3><p>Versioning, content hash, export and publication, in MyArchitect.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <span>ARGOS · GPL-3.0 · each application keeps its own license</span>
+      <span><a href="https://github.com/devdownin/Argos">GitHub</a> · <a href="https://github.com/devdownin/Argos/blob/main/README.fr.md">Français</a></span>
+    </div>
+  </footer>
+</body>
+</html>
