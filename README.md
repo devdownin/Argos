@@ -58,11 +58,11 @@ ARGOS is being built in the open, step by step. Every step ships **disabled by d
 | Reconcile the architecture | Expected graph of all current manifests, with conflicts named (consumer without producer, shared consumer group…) | Kex |
 | Approve | One proposal per component and commit; approved by an ADMIN or by the component's declared owner, never by whoever applies it | Kex |
 | Apply | Approved proposals applied to Explorer as managed metrics, verified by read-back, resumed without duplicates; drift reported | Kex, Kafka Explorer |
+| Console | Kex's *Décisions & approbations* screen: approve, reject, apply or resume a proposal, see its plan and the drift | Kex |
 | Measure ARGOS itself | `kex_argos_*` metrics: manifest freshness, approval delay, reconciliation outcome and lead time, drift | Kex |
 | Kafka landscape | `myarchitec kafka-landscape`: topics, producers, consumers and groups across many repositories | MyArchitect |
 
-In review: the console panel where proposals are approved and applied (Kex PR #336). Next: continuous
-conformance, findings graded L0 to L4, and signed evidence sent back to MyArchitect.
+Next: continuous conformance, findings graded L0 to L4, and signed evidence sent back to MyArchitect.
 
 [docs/supervision-loop.md](docs/supervision-loop.md) explains how to turn the loop on.
 

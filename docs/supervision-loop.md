@@ -80,8 +80,9 @@ Avec la clé de Kex (`Authorization: Bearer $KEX_AGENT_API_KEY`, rôle OPERATOR 
 | Appliquer (pas par l'approbateur) | `POST …/proposals/{id}/apply` |
 | Dérive | `GET /api/agent/supervision/sync/drift` |
 
-Le cycle de réconciliation tourne aussi seul, toutes les cinq minutes. Le panneau de console qui
-porte ces gestes (Décisions & approbations) est en revue (Kex PR #336).
+Le cycle de réconciliation tourne aussi seul, toutes les cinq minutes. Les mêmes gestes sont dans la
+console de Kex, écran *Décisions & approbations*, panneau « Configuration de la supervision » : il
+n'apparaît que si la réception est allumée, et le bouton d'application que si la réconciliation l'est.
 
 ## 5. Mesurer la boucle
 

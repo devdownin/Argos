@@ -58,11 +58,11 @@ ARGOS se construit à découvert, étape par étape. Chaque étape arrive **dés
 | Réconcilier l'architecture | Graphe attendu de tous les manifestes en vigueur, incompatibilités nommées (consommateur sans producteur, groupe partagé…) | Kex |
 | Valider | Une proposition par composant et par commit, approuvée par un ADMIN ou par le propriétaire déclaré du composant, jamais par celui qui l'applique | Kex |
 | Appliquer | Propositions approuvées appliquées à Explorer en métriques gérées, vérifiées par relecture, reprises sans doublon ; dérive signalée | Kex, Kafka Explorer |
+| Console | Écran *Décisions & approbations* de Kex : approuver, refuser, appliquer ou reprendre une proposition, voir son plan et la dérive | Kex |
 | Mesurer ARGOS | Métriques `kex_argos_*` : fraîcheur des manifestes, délai d'approbation, issue et délai des réconciliations, dérive | Kex |
 | Vue Kafka transverse | `myarchitec kafka-landscape` : topics, producteurs, consommateurs et groupes sur plusieurs dépôts | MyArchitect |
 
-En revue : le panneau de console où l'on tranche et applique les propositions (Kex PR #336). Ensuite :
-la conformité continue, la qualification L0–L4 des constats et les preuves signées renvoyées à
+Ensuite : la conformité continue, la qualification L0–L4 des constats et les preuves signées renvoyées à
 MyArchitect.
 
 [docs/supervision-loop.md](docs/supervision-loop.md) explique comment allumer la boucle.
