@@ -91,6 +91,12 @@ reproducible setup. By default MyArchitect describes the [`examples`](examples) 
 Everything is bound to `127.0.0.1` and Explorer's MCP server accepts cleartext only because the stack
 is local. Do not expose it as is: see each application's security notes.
 
+### Service identities and alerts
+
+`compose.identity.yml` adds Keycloak and replaces the static tokens between the applications with
+short-lived service tokens (`client_credentials`). `compose.alerts.yml` adds an Alertmanager that opens
+investigations in Kex under its own identity. See [docs/identity.md](docs/identity.md).
+
 ## Examples
 
 - [`examples/catalog-info.yaml`](examples/catalog-info.yaml): the identity of one component.

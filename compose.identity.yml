@@ -1,0 +1,87 @@
+# ARGOS A4.1: service identities from an OIDC provider instead of static tokens between applications.
+#
+#   docker compose -f compose.yml -f compose.identity.yml up -d
+#
+# Keycloak issues short-lived tokens (5 minutes) by client_credentials:
+#   kex   -> Kafka Explorer's MCP server (scope mcp.read, audience http://explorer:8080/mcp)
+#   kex   -> MyArchitect's MCP server    (scope myarchitec.read, audience myarchitect)
+# Explorer and MyArchitect validate the signature, issuer, audience and scope, and refuse their static
+# token in this mode. Kex also accepts the provider's tokens (an Alertmanager, a person) beside its
+# API keys. Requires images that carry the OIDC modes: Kafka Explorer 2.x with auth-mode oauth2, and
+# MyArchitect with --auth-mode oidc (devdownin/myarchitect#32).
+#
+# Tokens name the issuer as http://keycloak:8080: the containers reach it under that name. To fetch a
+# token from the host, map 127.0.0.1 to keycloak in /etc/hosts and use port KEYCLOAK_PORT (8180).
+#
+# Development mode on purpose: an in-memory H2 database, the realm re-imported from
+# stack/identity/realm-argos.json at each start, and HTTP. Not a production identity provider.
+services:
+  keycloak:
+    image: ${KEYCLOAK_IMAGE:-quay.io/keycloak/keycloak:26.8.2}
+    command: ["start-dev", "--import-realm", "--http-port=8080", "--health-enabled=true"]
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${KEYCLOAK_PORT:-8180}:8080"
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?set it in .env (openssl rand -hex 16)}
+      # One issuer for every container, whatever host name the request used.
+      KC_HOSTNAME: http://keycloak:8080
+      # Read by the realm import: the placeholders in realm-argos.json resolve from the environment.
+      KEX_OIDC_CLIENT_SECRET: ${KEX_OIDC_CLIENT_SECRET:?set it in .env (openssl rand -hex 32)}
+      ALERTMANAGER_OIDC_CLIENT_SECRET: ${ALERTMANAGER_OIDC_CLIENT_SECRET:-}
+    volumes:
+      - ./stack/identity/realm-argos.json:/opt/keycloak/data/import/realm-argos.json:ro
+    healthcheck:
+      # The image has no curl: the readiness probe is read over bash's /dev/tcp on the management port.
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '\"UP\"' <&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+
+  explorer:
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    environment:
+      EXPLORER_MCP_AUTH_MODE: oauth2
+      # Never accepted in oauth2 mode; blanked so that the value in .env cannot be mistaken for a key.
+      EXPLORER_MCP_AUTH_TOKEN: ""
+      EXPLORER_MCP_OAUTH_ISSUER_URI: http://keycloak:8080/realms/argos
+      EXPLORER_MCP_OAUTH_RESOURCE_URI: http://explorer:8080/mcp
+
+  myarchitect:
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    environment:
+      MYARCHITEC_MCP_AUTH_TOKEN: ""
+      MYARCHITEC_MCP_AUTH_MODE: oidc
+      MYARCHITEC_MCP_OIDC_ISSUER: http://keycloak:8080/realms/argos
+      MYARCHITEC_MCP_OIDC_AUDIENCE: myarchitect
+      MYARCHITEC_MCP_OIDC_SCOPE: myarchitec.read
+
+  kex:
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    environment:
+      EXPLORER_MCP_AUTH_TOKEN: ""
+      MYARCHITEC_MCP_AUTH_TOKEN: ""
+      # The whole kex.mcp.bearer-tokens list is replaced: a list set here does not merge with the
+      # application's defaults, so both entries are written out.
+      KEX_MCP_BEARERTOKENS_0_URLPREFIX: http://explorer:8080
+      KEX_MCP_BEARERTOKENS_0_CLIENTCREDENTIALS_TOKENURI: http://keycloak:8080/realms/argos/protocol/openid-connect/token
+      KEX_MCP_BEARERTOKENS_0_CLIENTCREDENTIALS_CLIENTID: kex
+      KEX_MCP_BEARERTOKENS_0_CLIENTCREDENTIALS_CLIENTSECRET: ${KEX_OIDC_CLIENT_SECRET}
+      KEX_MCP_BEARERTOKENS_0_CLIENTCREDENTIALS_SCOPE: mcp.read
+      KEX_MCP_BEARERTOKENS_1_URLPREFIX: http://myarchitect:8090
+      KEX_MCP_BEARERTOKENS_1_CLIENTCREDENTIALS_TOKENURI: http://keycloak:8080/realms/argos/protocol/openid-connect/token
+      KEX_MCP_BEARERTOKENS_1_CLIENTCREDENTIALS_CLIENTID: kex
+      KEX_MCP_BEARERTOKENS_1_CLIENTCREDENTIALS_CLIENTSECRET: ${KEX_OIDC_CLIENT_SECRET}
+      KEX_MCP_BEARERTOKENS_1_CLIENTCREDENTIALS_SCOPE: myarchitec.read
+      # Kex as a resource server: provider tokens are accepted beside the API keys, roles read from
+      # the flat "roles" claim (realm roles alerts / operator / admin match Kex's roles by name).
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://keycloak:8080/realms/argos
+      KEX_AGENT_OIDC_ROLES_CLAIM: roles

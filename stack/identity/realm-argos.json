@@ -1,0 +1,165 @@
+{
+  "realm": "argos",
+  "enabled": true,
+  "sslRequired": "none",
+  "accessTokenLifespan": 300,
+  "roles": {
+    "realm": [
+      {
+        "name": "alerts",
+        "description": "Kex: deposit alerts on /api/agent/investigations/alerts, nothing else"
+      },
+      {
+        "name": "operator",
+        "description": "Kex: OPERATOR"
+      },
+      {
+        "name": "admin",
+        "description": "Kex: ADMIN"
+      }
+    ]
+  },
+  "clientScopes": [
+    {
+      "name": "argos-subject",
+      "description": "The sub claim, which Kafka Explorer and MyArchitect require (Keycloak's own 'basic' scope is not relied on)",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "false",
+        "display.on.consent.screen": "false"
+      },
+      "protocolMappers": [
+        {
+          "name": "sub",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-sub-mapper",
+          "config": {
+            "access.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "mcp.read",
+      "description": "Read Kafka Explorer's MCP server",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "false"
+      },
+      "protocolMappers": [
+        {
+          "name": "explorer-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "http://explorer:8080/mcp",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "name": "myarchitec.read",
+      "description": "Read MyArchitect's MCP server",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "false"
+      },
+      "protocolMappers": [
+        {
+          "name": "myarchitect-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "myarchitect",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "name": "kex-roles",
+      "description": "Realm roles in a flat \"roles\" claim, as Kex reads them",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "false",
+        "display.on.consent.screen": "false"
+      },
+      "protocolMappers": [
+        {
+          "name": "roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "roles",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "kex",
+      "name": "Kex agent (service identity)",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${KEX_OIDC_CLIENT_SECRET}",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": [
+        "argos-subject"
+      ],
+      "optionalClientScopes": [
+        "mcp.read",
+        "myarchitec.read"
+      ]
+    },
+    {
+      "clientId": "alertmanager",
+      "name": "Alertmanager (service identity)",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${ALERTMANAGER_OIDC_CLIENT_SECRET}",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "defaultClientScopes": [
+        "argos-subject",
+        "kex-roles"
+      ],
+      "optionalClientScopes": []
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-kex",
+      "enabled": true,
+      "serviceAccountClientId": "kex",
+      "realmRoles": []
+    },
+    {
+      "username": "service-account-alertmanager",
+      "enabled": true,
+      "serviceAccountClientId": "alertmanager",
+      "realmRoles": [
+        "alerts"
+      ]
+    }
+  ]
+}

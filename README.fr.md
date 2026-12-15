@@ -92,6 +92,12 @@ une installation reproductible. MyArchitect décrit par défaut le dossier [`exa
 Tout est lié à `127.0.0.1`, et le serveur MCP d'Explorer accepte le clair uniquement parce que la pile
 est locale. Ne l'exposez pas telle quelle : voir les notes de sécurité de chaque application.
 
+### Identités de service et alertes
+
+`compose.identity.yml` ajoute Keycloak et remplace les jetons statiques entre les applications par des
+jetons de service de courte durée (`client_credentials`). `compose.alerts.yml` ajoute un Alertmanager qui
+ouvre des investigations dans Kex sous sa propre identité. Voir [docs/identity.md](docs/identity.md).
+
 ## Exemples
 
 - [`examples/catalog-info.yaml`](examples/catalog-info.yaml) : l'identité d'un composant.
