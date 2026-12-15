@@ -1,0 +1,20 @@
+# Every alert goes to Kex's webhook. group_by '...' keeps one notification per alert, so that each
+# alert reaches Kex with its own labels; Kex deduplicates on them.
+route:
+  receiver: kex
+  group_by: ["..."]
+  group_wait: 5s
+  group_interval: 30s
+  repeat_interval: 1m   # short for the demo: the repeat is what Kex must recognise as a duplicate
+
+receivers:
+  - name: kex
+    webhook_configs:
+      - url: http://kex:8081/api/agent/investigations/alerts
+        send_resolved: true
+        max_alerts: 50   # Kex refuses a larger batch as a whole (kex.agent.investigation.ingestion.max-alerts)
+        http_config:
+          oauth2:
+            client_id: alertmanager
+            client_secret_file: /tmp/oidc-client-secret
+            token_url: http://keycloak:8080/realms/argos/protocol/openid-connect/token

@@ -1,0 +1,48 @@
+# ARGOS A4.5: an Alertmanager that opens investigations in Kex, authenticated by its own service
+# identity (no static token). Needs the identity overlay:
+#
+#   docker compose -f compose.yml -f compose.identity.yml -f compose.alerts.yml up -d
+#   docker compose -f compose.yml -f compose.identity.yml -f compose.alerts.yml run --rm alert-demo
+#
+# alert-demo posts one firing alert to Alertmanager twice: Kex opens one investigation and attaches
+# the second delivery to it (outcome DUPLICATE). Requires a Kex image with the alert webhook
+# (devdownin/Kex-anHarness#341).
+services:
+  alertmanager:
+    image: ${ALERTMANAGER_IMAGE:-prom/alertmanager:latest}
+    # Alertmanager does not expand variables in its configuration: the client secret is written to
+    # the file that oauth2.client_secret_file names, then Alertmanager starts.
+    entrypoint: ["/bin/sh", "-c", "umask 077 && printf '%s' \"$$ALERTMANAGER_OIDC_CLIENT_SECRET\" > /tmp/oidc-client-secret && exec /bin/alertmanager --config.file=/etc/alertmanager/alertmanager.yml --storage.path=/alertmanager"]
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${ALERTMANAGER_PORT:-9093}:9093"
+    depends_on:
+      keycloak:
+        condition: service_healthy
+      kex:
+        condition: service_started
+    environment:
+      ALERTMANAGER_OIDC_CLIENT_SECRET: ${ALERTMANAGER_OIDC_CLIENT_SECRET:?set it in .env (openssl rand -hex 32)}
+    volumes:
+      - ./stack/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    restart: unless-stopped
+
+  kex:
+    environment:
+      KEX_AGENT_INVESTIGATION_ENABLED: "true"
+      KEX_AGENT_INVESTIGATION_INGESTION_ENABLED: "true"
+      # The image does not place these stores on its volume yet: without them they land under /app,
+      # which the non-root user cannot write.
+      KEX_AGENT_INVESTIGATION_STOREPATH: /var/lib/kex/investigations
+      KEX_AGENT_INVESTIGATION_MEMORY_STOREPATH: /var/lib/kex/incidents
+
+  # One-shot: the same alert, twice, through Alertmanager's API.
+  alert-demo:
+    image: ${CURL_IMAGE:-curlimages/curl:latest}
+    profiles: ["demo"]
+    depends_on:
+      alertmanager:
+        condition: service_started
+    entrypoint: ["/bin/sh", "/demo/send-alert.sh"]
+    volumes:
+      - ./stack/alertmanager/send-alert.sh:/demo/send-alert.sh:ro
+    restart: "no"
