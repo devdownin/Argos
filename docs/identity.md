@@ -52,5 +52,6 @@ Until those are released under `latest`, pin images that carry them in `.env`.
 - **Still static:** the manifest repository's write token (`ARGOS_MANIFESTS_TOKEN`, used by the CI
   publisher), and Kex's metric reconciliation towards Explorer (`kex.agent.argos.sync.token`), which
   does not use `client_credentials` yet.
-- **Client secrets come from `.env`.** Keeping them in Vault and handing them to the containers as files
-  is the next step.
+- **Client secrets come from `.env`, and no Vault in the demo** (decided 15 Dec. 2026). In a real
+  deployment, keep them in a secret manager (Vault or the platform's own) and hand them to the containers
+  as files or injected variables; nothing in the applications depends on where they come from.
