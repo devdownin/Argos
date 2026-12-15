@@ -85,3 +85,7 @@ services:
       # the flat "roles" claim (realm roles alerts / operator / admin match Kex's roles by name).
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://keycloak:8080/realms/argos
       KEX_AGENT_OIDC_ROLES_CLAIM: roles
+      # Provider tokens land in the same tenant as KEX_AGENT_API_KEY (its fixed tenant is
+      # kex-agent-api): otherwise what Alertmanager opens is invisible from the console's key.
+      # Every bearer of a Keycloak token shares that space.
+      KEX_AGENT_OIDC_DEFAULT_TENANT: kex-agent-api
