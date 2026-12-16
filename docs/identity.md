@@ -31,6 +31,11 @@ The base file still asks for `EXPLORER_MCP_AUTH_TOKEN` and `KEX_AGENT_API_KEY`. 
 overlay the Explorer and MyArchitect tokens are blanked in the containers; `KEX_AGENT_API_KEY` remains
 the console's key for a person.
 
+After `alert-demo`, list the investigations with `KEX_AGENT_API_KEY`: provider tokens write into that
+key's tenant (`kex-agent-api`, set by `KEX_AGENT_OIDC_DEFAULT_TENANT`). The demo alert carries no end
+time, so Alertmanager declares it resolved about five minutes later; an investigation not yet triaged is
+then cancelled (outcome `CANCELLED`), which is the expected end of the demo.
+
 The realm is declared in [`stack/identity/realm-argos.json`](../stack/identity/realm-argos.json) and
 re-imported at each start. The client secrets are not in that file: Keycloak reads them from the
 environment when it imports the realm.
