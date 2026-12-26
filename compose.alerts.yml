@@ -1,11 +1,11 @@
-# ARGOS A4.5: an Alertmanager that opens investigations in Kex, authenticated by its own service
+# ARGOS A4.5: an Alertmanager that opens investigations in Argos Supervisor, authenticated by its own service
 # identity (no static token). Needs the identity overlay:
 #
 #   docker compose -f compose.yml -f compose.identity.yml -f compose.alerts.yml up -d
 #   docker compose -f compose.yml -f compose.identity.yml -f compose.alerts.yml run --rm alert-demo
 #
-# alert-demo posts one firing alert to Alertmanager twice: Kex opens one investigation and attaches
-# the second delivery to it (outcome DUPLICATE). Requires a Kex image with the alert webhook
+# alert-demo posts one firing alert to Alertmanager twice: Argos Supervisor opens one investigation and attaches
+# the second delivery to it (outcome DUPLICATE). Requires an Argos Supervisor image with the alert webhook
 # (devdownin/Kex-anHarness#341).
 services:
   alertmanager:

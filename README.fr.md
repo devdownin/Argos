@@ -20,28 +20,37 @@ cible ; [État d'avancement](#état-davancement) dit ce qui tourne aujourd'hui.
 
 | Application | Rôle dans ARGOS |
 |---|---|
-| [MyArchitect](https://github.com/devdownin/myarchitect) | **Conception.** Lit le code et le `catalog-info.yaml` de chaque dépôt, et exporte un manifeste de supervision : identité, contrats Kafka, flux et exigences typées, avec une empreinte de contenu |
-| [Kafka Explorer](https://github.com/devdownin/Kafkaexplorer) | **Observation.** Flink SQL sur les topics, métriques, traçage de flux et événements de déploiement, servis aux agents par un serveur MCP en lecture seule |
-| [Kex](https://github.com/devdownin/Kex-anHarness) | **Supervision.** Un agent qui compare le manifeste à ce qu'Explorer observe, propose la supervision nécessaire et n'agit que sous une politique d'autonomie gouvernée par des humains |
+| [Argos Architect](https://github.com/devdownin/myarchitect) | **Conception.** Lit le code et le `catalog-info.yaml` de chaque dépôt, et exporte un manifeste de supervision : identité, contrats Kafka, flux et exigences typées, avec une empreinte de contenu |
+| [Argos Explorer](https://github.com/devdownin/Kafkaexplorer) | **Observation.** Flink SQL sur les topics, métriques, traçage de flux et événements de déploiement, servis aux agents par un serveur MCP en lecture seule |
+| [Argos Supervisor](https://github.com/devdownin/Kex-anHarness) | **Supervision.** Un agent qui compare le manifeste à ce qu'Argos Explorer observe, propose la supervision nécessaire et n'agit que sous une politique d'autonomie gouvernée par des humains |
+
+Chaque application a un nom et un code. Les dépôts, images, commandes et variables gardent leur nom technique.
+
+| Nom | Code | Dépôt | Ancien nom |
+|---|---|---|---|
+| Argos Portal | `AS-PTL` | [`Argos`](https://github.com/devdownin/Argos) (celui-ci) | portail ARGOS |
+| Argos Explorer | `AS-EXP` | [`Kafkaexplorer`](https://github.com/devdownin/Kafkaexplorer) | Kafka Explorer, Kafka SQL Explorer |
+| Argos Supervisor | `AS-SUP` | [`Kex-anHarness`](https://github.com/devdownin/Kex-anHarness) | Kex, Kex Agent AI |
+| Argos Architect | `AS-ARC` | [`myarchitect`](https://github.com/devdownin/myarchitect) | MyArchitect, MyArchitec |
 
 ```mermaid
 flowchart LR
-    R[Dépôts<br/>code + catalog-info.yaml] --> M[MyArchitect<br/>manifeste de supervision]
-    M -- manifeste, par commit --> K[Kex<br/>conformité]
-    E[Kafka Explorer<br/>métriques, flux, déploiements] -- MCP, lecture seule --> K
+    R[Dépôts<br/>code + catalog-info.yaml] --> M[Argos Architect<br/>manifeste de supervision]
+    M -- manifeste, par commit --> K[Argos Supervisor<br/>conformité]
+    E[Argos Explorer<br/>métriques, flux, déploiements] -- MCP, lecture seule --> K
     K -- réconciliation des métriques --> E
     K -- preuves signées --> M
 ```
 
 1. **Déclarer.** Chaque dépôt porte un `catalog-info.yaml` Backstage standard. L'identité du
    composant y est déclarée, jamais devinée d'un nom de répertoire.
-2. **Exporter.** MyArchitect traduit la conception en manifeste de supervision, haché selon la RFC
+2. **Exporter.** Argos Architect traduit la conception en manifeste de supervision, haché selon la RFC
    8785 : une conception inchangée garde la même empreinte.
-3. **Configurer.** Kex propose les métriques dont le manifeste a besoin ; un humain valide ; Explorer
+3. **Configurer.** Argos Supervisor propose les métriques dont le manifeste a besoin ; un humain valide ; Argos Explorer
    les crée par un point de réconciliation idempotent.
-4. **Vérifier.** Kex compare l'attendu à l'observé, corrèle les dérives aux déploiements et qualifie
+4. **Vérifier.** Argos Supervisor compare l'attendu à l'observé, corrèle les dérives aux déploiements et qualifie
    chaque constat de L0 à L4. Une preuve absente n'est jamais lue comme une faute de conception.
-5. **Restituer.** Les constats reviennent à MyArchitect sous forme de preuves signées : la revue
+5. **Restituer.** Les constats reviennent à Argos Architect sous forme de preuves signées : la revue
    d'architecture suivante part des faits.
 
 ## État
@@ -50,20 +59,20 @@ ARGOS se construit à découvert, étape par étape. Chaque étape arrive **dés
 
 | Étape | Ce qui tourne aujourd'hui | Où |
 |---|---|---|
-| Déclarer | Identité du composant dans `catalog-info.yaml`, à toute profondeur d'un monodépôt ; contrat de supervision (topics Kafka, liens de flux, ENF typées, environnements) dans `argos-supervision.yaml` | MyArchitect |
-| Suggérer | ENF candidates tirées des seuils de configuration (`propose_nfr_candidates`), à valider par une personne avant d'entrer dans le contrat | MyArchitect |
-| Exporter | `myarchitec supervision-manifest` : un manifeste par composant déclaré, empreinte RFC 8785, refus motivé | MyArchitect |
-| Publier | `myarchitec publish-manifests` et le workflow réutilisable `supervision-manifest.yml` : export, signature Sigstore sans clé, dépôt immuable, événement « manifeste publié » | MyArchitect, cette pile |
-| Recevoir | Manifestes reçus par API, par événement et par rattrapage après un arrêt ; empreinte recalculée, jamais crue | Kex |
-| Réconcilier l'architecture | Graphe attendu de tous les manifestes en vigueur, incompatibilités nommées (consommateur sans producteur, groupe partagé…) | Kex |
-| Valider | Une proposition par composant et par commit, approuvée par un ADMIN ou par le propriétaire déclaré du composant, jamais par celui qui l'applique | Kex |
-| Appliquer | Propositions approuvées appliquées à Explorer en métriques gérées, vérifiées par relecture, reprises sans doublon ; dérive signalée | Kex, Kafka Explorer |
-| Console | Écran *Décisions & approbations* de Kex : approuver, refuser, appliquer ou reprendre une proposition, voir son plan et la dérive | Kex |
-| Mesurer ARGOS | Métriques `kex_argos_*` : fraîcheur des manifestes, délai d'approbation, issue et délai des réconciliations, dérive | Kex |
-| Vue Kafka transverse | `myarchitec kafka-landscape` : topics, producteurs, consommateurs et groupes sur plusieurs dépôts | MyArchitect |
+| Déclarer | Identité du composant dans `catalog-info.yaml`, à toute profondeur d'un monodépôt ; contrat de supervision (topics Kafka, liens de flux, ENF typées, environnements) dans `argos-supervision.yaml` | Argos Architect |
+| Suggérer | ENF candidates tirées des seuils de configuration (`propose_nfr_candidates`), à valider par une personne avant d'entrer dans le contrat | Argos Architect |
+| Exporter | `myarchitec supervision-manifest` : un manifeste par composant déclaré, empreinte RFC 8785, refus motivé | Argos Architect |
+| Publier | `myarchitec publish-manifests` et le workflow réutilisable `supervision-manifest.yml` : export, signature Sigstore sans clé, dépôt immuable, événement « manifeste publié » | Argos Architect, cette pile |
+| Recevoir | Manifestes reçus par API, par événement et par rattrapage après un arrêt ; empreinte recalculée, jamais crue | Argos Supervisor |
+| Réconcilier l'architecture | Graphe attendu de tous les manifestes en vigueur, incompatibilités nommées (consommateur sans producteur, groupe partagé…) | Argos Supervisor |
+| Valider | Une proposition par composant et par commit, approuvée par un ADMIN ou par le propriétaire déclaré du composant, jamais par celui qui l'applique | Argos Supervisor |
+| Appliquer | Propositions approuvées appliquées à Argos Explorer en métriques gérées, vérifiées par relecture, reprises sans doublon ; dérive signalée | Argos Supervisor, Argos Explorer |
+| Console | Écran *Décisions & approbations* d'Argos Supervisor : approuver, refuser, appliquer ou reprendre une proposition, voir son plan et la dérive | Argos Supervisor |
+| Mesurer ARGOS | Métriques `kex_argos_*` : fraîcheur des manifestes, délai d'approbation, issue et délai des réconciliations, dérive | Argos Supervisor |
+| Vue Kafka transverse | `myarchitec kafka-landscape` : topics, producteurs, consommateurs et groupes sur plusieurs dépôts | Argos Architect |
 
 Ensuite : la conformité continue, la qualification L0–L4 des constats et les preuves signées renvoyées à
-MyArchitect.
+Argos Architect.
 
 [docs/supervision-loop.md](docs/supervision-loop.md) explique comment allumer la boucle.
 
@@ -79,32 +88,32 @@ docker compose up -d
 
 | Service | Adresse |
 |---|---|
-| Kafka Explorer | http://localhost:8080 |
-| Console Kex | http://localhost:8081 (clé : `KEX_AGENT_API_KEY`) |
-| MCP MyArchitect | http://localhost:8090/mcp |
+| Argos Explorer | http://localhost:8080 |
+| Console Argos Supervisor | http://localhost:8081 (clé : `KEX_AGENT_API_KEY`) |
+| MCP Argos Architect | http://localhost:8090/mcp |
 | Dépôt des manifestes | http://localhost:8095/manifests/ (écriture : `ARGOS_MANIFESTS_TOKEN`) |
 | Kafka | localhost:9092 |
 
 La pile tire les images publiées `latest` : rien n'est construit. Fixer les versions dans `.env` pour
-une installation reproductible. MyArchitect décrit par défaut le dossier [`examples`](examples) ;
+une installation reproductible. Argos Architect décrit par défaut le dossier [`examples`](examples) ;
 `ARGOS_TARGET` le pointe sur l'un de vos dépôts.
 
-Tout est lié à `127.0.0.1`, et le serveur MCP d'Explorer accepte le clair uniquement parce que la pile
+Tout est lié à `127.0.0.1`, et le serveur MCP d'Argos Explorer accepte le clair uniquement parce que la pile
 est locale. Ne l'exposez pas telle quelle : voir les notes de sécurité de chaque application.
 
 ### Identités de service et alertes
 
 `compose.identity.yml` ajoute Keycloak et remplace les jetons statiques entre les applications par des
 jetons de service de courte durée (`client_credentials`). `compose.alerts.yml` ajoute un Alertmanager qui
-ouvre des investigations dans Kex sous sa propre identité. Voir [docs/identity.md](docs/identity.md).
+ouvre des investigations dans Argos Supervisor sous sa propre identité. Voir [docs/identity.md](docs/identity.md).
 
 ## Exemples
 
 - [`examples/catalog-info.yaml`](examples/catalog-info.yaml) : l'identité d'un composant.
 - [`examples/argos-supervision.yaml`](examples/argos-supervision.yaml) : le contrat de supervision que
   l'équipe déclare : topics Kafka, liens de flux, ENF et environnements.
-- [`examples/supervision-manifest.json`](examples/supervision-manifest.json) : le manifeste que
-  MyArchitect exporte de ces deux fichiers. `myarchitec supervision-manifest examples` donne la même
+- [`examples/supervision-manifest.json`](examples/supervision-manifest.json) : le manifeste
+  qu'Argos Architect exporte de ces deux fichiers. `myarchitec supervision-manifest examples` donne la même
   empreinte.
 
 ## Socle d'interface commun

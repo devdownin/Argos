@@ -3,12 +3,12 @@
 #   docker compose -f compose.yml -f compose.identity.yml up -d
 #
 # Keycloak issues short-lived tokens (5 minutes) by client_credentials:
-#   kex   -> Kafka Explorer's MCP server (scope mcp.read, audience http://explorer:8080/mcp)
-#   kex   -> MyArchitect's MCP server    (scope myarchitec.read, audience myarchitect)
-# Explorer and MyArchitect validate the signature, issuer, audience and scope, and refuse their static
-# token in this mode. Kex also accepts the provider's tokens (an Alertmanager, a person) beside its
-# API keys. Requires images that carry the OIDC modes: Kafka Explorer 2.x with auth-mode oauth2, and
-# MyArchitect with --auth-mode oidc (devdownin/myarchitect#32).
+#   kex   -> Argos Explorer's MCP server (scope mcp.read, audience http://explorer:8080/mcp)
+#   kex   -> Argos Architect's MCP server    (scope myarchitec.read, audience myarchitect)
+# Argos Explorer and Argos Architect validate the signature, issuer, audience and scope, and refuse their static
+# token in this mode. Argos Supervisor also accepts the provider's tokens (an Alertmanager, a person) beside its
+# API keys. Requires images that carry the OIDC modes: Argos Explorer 2.x with auth-mode oauth2, and
+# Argos Architect with --auth-mode oidc (devdownin/myarchitect#32).
 #
 # Tokens name the issuer as http://keycloak:8080: the containers reach it under that name. To fetch a
 # token from the host, map 127.0.0.1 to keycloak in /etc/hosts and use port KEYCLOAK_PORT (8180).
@@ -81,8 +81,8 @@ services:
       KEX_MCP_BEARERTOKENS_1_CLIENTCREDENTIALS_CLIENTID: kex
       KEX_MCP_BEARERTOKENS_1_CLIENTCREDENTIALS_CLIENTSECRET: ${KEX_OIDC_CLIENT_SECRET}
       KEX_MCP_BEARERTOKENS_1_CLIENTCREDENTIALS_SCOPE: myarchitec.read
-      # Kex as a resource server: provider tokens are accepted beside the API keys, roles read from
-      # the flat "roles" claim (realm roles alerts / operator / admin match Kex's roles by name).
+      # Argos Supervisor as a resource server: provider tokens are accepted beside the API keys, roles read from
+      # the flat "roles" claim (realm roles alerts / operator / admin match Argos Supervisor's roles by name).
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://keycloak:8080/realms/argos
       KEX_AGENT_OIDC_ROLES_CLAIM: roles
       # Provider tokens land in the same tenant as KEX_AGENT_API_KEY (its fixed tenant is

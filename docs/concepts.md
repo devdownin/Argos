@@ -29,14 +29,14 @@ Ce que la conception dit d'un composant, sous une forme qu'une machine peut vér
 
 Le manifeste porte une **empreinte** (`content_hash`) calculée sur sa forme canonique (RFC 8785).
 Les champs d'origine en sont exclus : un commit qui ne change pas la conception garde la même
-empreinte, et Kex n'a rien à reconfigurer. Le schéma JSON est publié par MyArchitect.
+empreinte, et Argos Supervisor n'a rien à reconfigurer. Le schéma JSON est publié par Argos Architect.
 
 ## Dépôt des manifestes et événement « manifeste publié »
 
 Un manifeste publié est rangé dans le **dépôt des manifestes**, un fichier par composant et par
 commit : `/manifests/<component_id>/<commit>.json`. Un fichier publié n'est jamais remplacé : le
 contrat d'un commit ne change pas après coup, et une deuxième publication du même commit reçoit un
-`409`, que l'éditeur traite comme un rejeu. Le dépôt garde ainsi tout l'historique, et Kex y rattrape
+`409`, que l'éditeur traite comme un rejeu. Le dépôt garde ainsi tout l'historique, et Argos Supervisor y rattrape
 ce qu'il a manqué pendant un arrêt.
 
 Chaque publication est annoncée sur le topic `argos.manifests.published` (compacté). La clé du
@@ -65,18 +65,18 @@ règles : un fichier par commit, jamais réécrit.
 
 Une ENF n'est utile à la supervision que si elle dit ce qu'il faut mesurer et où. Chaque ENF a un
 type (`kafka`, `application`, `infrastructure`, `business`, `architecture`, `resilience`) et une
-source de données. Une ENF sans source de mesure est marquée `NON_SUPERVISED` côté Kex plutôt que
+source de données. Une ENF sans source de mesure est marquée `NON_SUPERVISED` côté Argos Supervisor plutôt que
 réputée respectée.
 
 ## Observation d'un processus
 
-Côté Kex, un processus supervisé déclare où l'observer en champs typés : topics, groupes de
+Côté Argos Supervisor, un processus supervisé déclare où l'observer en champs typés : topics, groupes de
 consommateurs, clé métier, file de rejets et sa source, composant. Ce sont ces champs que liront la
 réconciliation et la conformité ; une phrase libre reste une note pour le modèle.
 
 ## Métrique gérée
 
-Une métrique créée dans Kafka Explorer par un réconciliateur, et non à la main. Elle porte un
+Une métrique créée dans Argos Explorer par un réconciliateur, et non à la main. Elle porte un
 marqueur (`managedBy`, `externalKey`) et un état parmi cinq :
 
 | État | Calculée | Sens |
@@ -99,11 +99,11 @@ déploiement qui l'a précédée et au manifeste de ce commit.
 
 ## Réception d'un manifeste
 
-Kex reçoit un manifeste par trois chemins : `POST /api/agent/supervision/manifests`, l'événement
+Argos Supervisor reçoit un manifeste par trois chemins : `POST /api/agent/supervision/manifests`, l'événement
 `argos.manifests.published`, et un **rattrapage** qui relit le dépôt des manifestes au démarrage (ou
-sur demande). Un merge publié pendant un arrêt de Kex est donc rattrapé à son retour.
+sur demande). Un merge publié pendant un arrêt d'Argos Supervisor est donc rattrapé à son retour.
 
-L'empreinte est **recalculée** en Java, à l'octet près de celle de MyArchitect, et un écart est un
+L'empreinte est **recalculée** en Java, à l'octet près de celle d'Argos Architect, et un écart est un
 refus motivé (`400`). Un second contrat pour un commit déjà reçu est refusé (`409`), comme dans le
 dépôt. Pour chaque composant, le manifeste publié le plus récemment est le seul `PENDING` ; les autres
 passent `SUPERSEDED`. Un ancien commit livré tard par le rattrapage ne prend pas la place d'un plus
@@ -111,7 +111,7 @@ récent.
 
 ## Graphe attendu et incompatibilités
 
-À chaque manifeste neuf, Kex réassemble le **graphe attendu** de tous les manifestes en vigueur : pour
+À chaque manifeste neuf, Argos Supervisor réassemble le **graphe attendu** de tous les manifestes en vigueur : pour
 chaque topic logique, ses producteurs et ses consommateurs avec leurs groupes et types d'événements.
 L'instantané est identifié par l'empreinte des versions lues ; le même ensemble redonne le même
 identifiant. Les déclarations qui ne s'accordent pas sont nommées, avec les composants touchés :
@@ -149,23 +149,23 @@ Peuvent approuver ou refuser : un ADMIN, ou un principal que l'exploitant décla
 pourquoi. **Celui qui approuve n'applique pas** : le passage à `APPLYING` lui est refusé. Un manifeste
 plus récent remplace les propositions qui n'ont encore rien appliqué.
 
-## Réconciliation vers Explorer
+## Réconciliation vers Argos Explorer
 
-Une proposition approuvée est appliquée à Kafka Explorer sous forme de **métriques gérées**, par son
+Une proposition approuvée est appliquée à Argos Explorer sous forme de **métriques gérées**, par son
 point d'entrée de réconciliation idempotent, puis vérifiée par relecture :
 `APPROVED → APPLYING → APPLIED → VERIFIED`. La commande porte un identifiant stable (`argos-<id>`) :
-Explorer coupé pendant `APPLYING` donne `FAILED`, et la reprise renvoie la même commande, à laquelle
-Explorer répond `UNCHANGED`. Rien n'est créé deux fois.
+Argos Explorer coupé pendant `APPLYING` donne `FAILED`, et la reprise renvoie la même commande, à laquelle
+Argos Explorer répond `UNCHANGED`. Rien n'est créé deux fois.
 
 Seules les ENF `data_source: kafka_explorer` qui correspondent sans ambiguïté à un modèle de métrique
-d'Explorer sont traduites ; les autres sont écartées avec leur raison, jamais approchées. Une ENF qui
-disparaît du manifeste rend sa métrique `DEPRECATED`. Ensuite, Kex compare Explorer à la dernière
-proposition vérifiée et signale la **dérive** (`CONFORM`, `DRIFTED`, ou `UNKNOWN` si Explorer ne
+d'Argos Explorer sont traduites ; les autres sont écartées avec leur raison, jamais approchées. Une ENF qui
+disparaît du manifeste rend sa métrique `DEPRECATED`. Ensuite, Argos Supervisor compare Argos Explorer à la dernière
+proposition vérifiée et signale la **dérive** (`CONFORM`, `DRIFTED`, ou `UNKNOWN` si Argos Explorer ne
 répond pas) sans la corriger.
 
 ## Indicateurs d'ARGOS
 
-ARGOS se mesure lui-même, sur `/actuator/prometheus` de Kex : fraîcheur du dernier manifeste reçu,
+ARGOS se mesure lui-même, sur `/actuator/prometheus` d'Argos Supervisor : fraîcheur du dernier manifeste reçu,
 délai de publication à réception, propositions par état, délai d'approbation, réconciliations par
 issue et leur durée, délai de l'approbation à la vérification, composants par état de dérive. Une
 mesure absente vaut `NaN`, jamais zéro, et aucun composant ni commit n'apparaît en étiquette.
@@ -178,6 +178,6 @@ manquante ou partielle laisse le constat au niveau où les preuves le placent.
 
 ## Preuves *(à venir)*
 
-Les constats de conformité reviennent à MyArchitect comme preuves signées (Ed25519, avec
+Les constats de conformité reviennent à Argos Architect comme preuves signées (Ed25519, avec
 l'identifiant de la clé). Les clés métier y sont remplacées par leur HMAC, et une preuve rejouée est
 refusée.

@@ -2,7 +2,7 @@
 
 La pile de démarrage lance les trois applications avec la boucle ARGOS **éteinte** : chaque étape
 arrive désactivée par défaut. Ce guide l'allume de bout en bout, de la déclaration d'un composant à
-la métrique vérifiée dans Kafka Explorer. Les notions sont définies dans [concepts.md](concepts.md).
+la métrique vérifiée dans Argos Explorer. Les notions sont définies dans [concepts.md](concepts.md).
 
 ## 1. Déclarer le composant (dans son dépôt)
 
@@ -14,7 +14,7 @@ la métrique vérifiée dans Kafka Explorer. Les notions sont définies dans [co
   consommés, les liens de flux, les ENF typées et les noms physiques par environnement.
 
 [`examples/`](../examples) contient les deux. Pour amorcer les ENF, l'outil MCP
-`propose_nfr_candidates` de MyArchitect lit les seuils chiffrés de la configuration (`.properties`,
+`propose_nfr_candidates` d'Argos Architect lit les seuils chiffrés de la configuration (`.properties`,
 `.yml`, `appsettings*.json`…) et les met en forme d'ENF candidates. Une candidate n'a ni source de
 mesure ni criticité : une personne la valide avant de la recopier dans `argos-supervision.yaml`.
 
@@ -29,12 +29,12 @@ docker compose exec -T kafka /opt/kafka/bin/kafka-console-producer.sh \
   --property parse.key=true --property key.separator=$'\t' < manifests-out/events.txt
 ```
 
-En CI, le workflow réutilisable `supervision-manifest.yml` de MyArchitect enchaîne export, signature
+En CI, le workflow réutilisable `supervision-manifest.yml` d'Argos Architect enchaîne export, signature
 Sigstore sans clé, publication et événement sur un merge. Un runner hébergé par GitHub n'atteint pas
 une pile lancée sur un poste : utilisez un runner auto-hébergé à côté de la pile, ou les commandes
 ci-dessus. Le détail est dans
 [`docs/supervision-manifest.md`](https://github.com/devdownin/myarchitect/blob/main/docs/supervision-manifest.md)
-de MyArchitect.
+d'Argos Architect.
 
 ## 3. Allumer la réception, les propositions et la réconciliation
 
@@ -53,7 +53,7 @@ services:
       KEX_ARGOS_MANIFESTS_REPOSITORY_URL: http://manifests:8080
       KEX_ARGOS_MANIFESTS_EVENTS_ENABLED: "true"
       KEX_ARGOS_KAFKA_BOOTSTRAP: kafka:29092
-      # Application des propositions approuvées à Explorer.
+      # Application des propositions approuvées à Argos Explorer.
       KEX_ARGOS_SYNC_ENABLED: "true"
       KEX_ARGOS_SYNC_ENVIRONMENT: prod        # obligatoire : le démarrage échoue sans
       # Qui représente chaque spec.owner des catalog-info. Sans entrée, seul un ADMIN tranche.
@@ -63,11 +63,11 @@ services:
 Puis `docker compose up -d`. Les images `latest` doivent contenir ces fonctions : si vous fixez des
 versions dans `.env`, prenez-les assez récentes. Toutes les propriétés sont décrites dans
 [`docs/CONFIGURATION.md`](https://github.com/devdownin/Kex-anHarness/blob/main/docs/CONFIGURATION.md)
-de Kex.
+d'Argos Supervisor.
 
 ## 4. Suivre une proposition
 
-Avec la clé de Kex (`Authorization: Bearer $KEX_AGENT_API_KEY`, rôle OPERATOR ou ADMIN) :
+Avec la clé d'Argos Supervisor (`Authorization: Bearer $KEX_AGENT_API_KEY`, rôle OPERATOR ou ADMIN) :
 
 | Geste | Appel |
 |---|---|
@@ -76,12 +76,12 @@ Avec la clé de Kex (`Authorization: Bearer $KEX_AGENT_API_KEY`, rôle OPERATOR 
 | Graphe attendu et incompatibilités | `GET /api/agent/supervision/architecture/snapshots/latest` |
 | Propositions | `GET /api/agent/supervision/proposals?state=PROPOSED` |
 | Approuver / refuser (motif obligatoire) | `POST …/proposals/{id}/approve`, `POST …/proposals/{id}/reject` |
-| Voir ce qui serait envoyé à Explorer | `GET …/proposals/{id}/plan` |
+| Voir ce qui serait envoyé à Argos Explorer | `GET …/proposals/{id}/plan` |
 | Appliquer (pas par l'approbateur) | `POST …/proposals/{id}/apply` |
 | Dérive | `GET /api/agent/supervision/sync/drift` |
 
 Le cycle de réconciliation tourne aussi seul, toutes les cinq minutes. Les mêmes gestes sont dans la
-console de Kex, écran *Décisions & approbations*, panneau « Configuration de la supervision » : il
+console d'Argos Supervisor, écran *Décisions & approbations*, panneau « Configuration de la supervision » : il
 n'apparaît que si la réception est allumée, et le bouton d'application que si la réconciliation l'est.
 
 ## 5. Mesurer la boucle
@@ -102,9 +102,9 @@ n'apparaît que si la réception est allumée, et le bouton d'application que si
 
 ## Limites connues
 
-- Seules les ENF `data_source: kafka_explorer` qui correspondent à un modèle de métrique d'Explorer
+- Seules les ENF `data_source: kafka_explorer` qui correspondent à un modèle de métrique d'Argos Explorer
   sont appliquées (`consumer_time_lag`, `latest_record_age`). `transit_latency`, celle de l'exemple,
-  est écartée avec sa raison : le modèle d'Explorer correspondant demande du SQL, qu'un manifeste ne
+  est écartée avec sa raison : le modèle d'Argos Explorer correspondant demande du SQL, qu'un manifeste ne
   doit pas produire.
-- Les processus d'une proposition ne sont pas encore poussés vers la supervision des processus de Kex.
+- Les processus d'une proposition ne sont pas encore poussés vers la supervision des processus d'Argos Supervisor.
 - Ce parcours n'a pas encore été rejoué de bout en bout sur la pile de démarrage.
