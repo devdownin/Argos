@@ -44,7 +44,8 @@ nav {
   border-bottom: 1px solid var(--border);
 }
 nav .wrap { display: flex; align-items: center; gap: 1.5rem; height: 56px; }
-nav .brand { font-weight: 700; color: var(--text); letter-spacing: 0.04em; margin-right: auto; }
+nav .brand { margin-right: auto; }
+nav .brand img { display: block; }
 nav .links { display: flex; align-items: center; gap: 1.4rem; }
 nav a { color: var(--muted); font-size: 0.92rem; }
 nav a:hover { color: var(--text); }
@@ -75,6 +76,7 @@ section > .wrap > p.intro { color: var(--muted); max-width: 760px; margin-top: 0
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
   padding: 1.2rem 1.3rem;
 }
+.card .app-icon { display: block; margin-bottom: 0.7rem; }
 .card h3 { margin: 0 0 0.4rem; font-size: 1.1rem; }
 .card p { margin: 0.3rem 0; color: var(--muted); }
 .card .role { color: var(--accent-2); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; }

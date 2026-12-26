@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="ui/dist/brand/argos-logo-dark.svg">
+  <img src="ui/dist/brand/argos-logo.svg" alt="ARGOS" width="300">
+</picture>
+
 # La suite Argos
 
 **La supervision des systèmes Kafka, de la conception à l'exécution.** Argos est une suite open source de

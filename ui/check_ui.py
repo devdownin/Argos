@@ -29,7 +29,7 @@ HERE = Path(__file__).resolve().parent
 
 def digest(path: Path) -> str:
     data = path.read_bytes()
-    if path.suffix != ".woff2":
+    if path.suffix not in {".woff2", ".png"}:
         # A Windows checkout may turn LF into CRLF: that is not an edit.
         data = data.replace(b"\r\n", b"\n")
     return hashlib.sha256(data).hexdigest()

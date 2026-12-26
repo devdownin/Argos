@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="ui/dist/brand/argos-logo-dark.svg">
+  <img src="ui/dist/brand/argos-logo.svg" alt="ARGOS" width="300">
+</picture>
+
 # ARGOS
 
 **Design-to-runtime supervision for Kafka systems.** ARGOS checks that what runs in production is what

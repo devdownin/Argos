@@ -7,10 +7,12 @@ on:
     branches: [main]
     paths:
       - "ui/**"
+      - "site/brand/**"
       - ".github/workflows/ui.yml"
   pull_request:
     paths:
       - "ui/**"
+      - "site/brand/**"
       - ".github/workflows/ui.yml"
 
 permissions:
