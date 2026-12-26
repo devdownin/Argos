@@ -35,7 +35,7 @@
     "reference": {
       "description": "Application code, then an identifier found in the logs.",
       "type": "string",
-      "pattern": "^(ARG|EXP|KEX|ARC)-[A-Z0-9]{6,}$"
+      "pattern": "^[A-Z]{2,4}-[A-Z0-9]{6,}$"
     },
     "retryable": {
       "type": "boolean"
