@@ -3,7 +3,7 @@
 **Design-to-runtime supervision for Kafka systems.** ARGOS checks that what runs in production is what
 the architecture said would run, and says so with evidence.
 
-[Website](https://devdownin.github.io/Argos/) · [Français](README.fr.md) · [Concepts](docs/concepts.md) · [Quick start](#quick-start)
+[Website](https://devdownin.github.io/Argos/) · [Français](README.fr.md) · [Project overview (French)](argos.md) · [Concepts](docs/concepts.md) · [Quick start](#quick-start)
 
 ## The problem
 
@@ -24,7 +24,10 @@ target; [Status](#status) says what runs today.
 | [Argos Explorer](https://github.com/devdownin/Kafkaexplorer) | **Observation.** Flink SQL on Kafka topics, metrics, flow tracing and deployment events, served to agents through a read-only MCP server |
 | [Argos Supervisor](https://github.com/devdownin/Kex-anHarness) | **Supervision.** An agent that compares the manifest with what Argos Explorer observes, proposes the monitoring it needs and acts only under a human-governed autonomy policy |
 
-Each application has a name and a code. The repositories, images, commands and variables keep their technical names.
+## The Argos suite
+
+This repository is **Argos Portal**, the entry point of the Argos suite: it presents the four applications and starts
+them as one stack. Each application has a name and a code. The repositories, images, commands and variables keep their technical names.
 
 | Name | Code | Repository | Formerly |
 |---|---|---|---|

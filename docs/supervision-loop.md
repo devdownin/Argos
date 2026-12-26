@@ -1,5 +1,7 @@
 # Allumer la boucle de supervision
 
+> Fait partie de la [suite Argos](https://devdownin.github.io/Argos/) : **Argos Portal** · [Argos Explorer](https://github.com/devdownin/Kafkaexplorer) · [Argos Supervisor](https://github.com/devdownin/Kex-anHarness) · [Argos Architect](https://github.com/devdownin/myarchitect)
+
 La pile de démarrage lance les trois applications avec la boucle ARGOS **éteinte** : chaque étape
 arrive désactivée par défaut. Ce guide l'allume de bout en bout, de la déclaration d'un composant à
 la métrique vérifiée dans Argos Explorer. Les notions sont définies dans [concepts.md](concepts.md).
