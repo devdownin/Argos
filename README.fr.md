@@ -1,9 +1,14 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="ui/dist/brand/argos-logo-dark.svg">
+  <img src="ui/dist/brand/argos-logo.svg" alt="ARGOS" width="300">
+</picture>
+
 # ARGOS
 
 **La supervision des systèmes Kafka, de la conception à l'exécution.** ARGOS vérifie que ce qui
 tourne en production est bien ce que l'architecture avait prévu, et le dit preuves à l'appui.
 
-[Site](https://devdownin.github.io/Argos/) · [English](README.md) · [Concepts](docs/concepts.md) · [Démarrage rapide](#démarrage-rapide)
+[Site](https://devdownin.github.io/Argos/) · [English](README.md) · [Le projet et ses applications](argos.md) · [Concepts](docs/concepts.md) · [Démarrage rapide](#démarrage-rapide)
 
 ## Le problème
 
@@ -16,7 +21,7 @@ conception ou si la conception était fausse.
 ## Comment ARGOS ferme la boucle
 
 ARGOS relie trois applications open source, chacune dans son rôle. La boucle ci-dessous est la
-cible ; [État d'avancement](#état-davancement) dit ce qui tourne aujourd'hui.
+cible ; [État](#état) dit ce qui tourne aujourd'hui.
 
 | Application | Rôle dans ARGOS |
 |---|---|
@@ -24,7 +29,10 @@ cible ; [État d'avancement](#état-davancement) dit ce qui tourne aujourd'hui.
 | [Argos Explorer](https://github.com/devdownin/Kafkaexplorer) | **Observation.** Flink SQL sur les topics, métriques, traçage de flux et événements de déploiement, servis aux agents par un serveur MCP en lecture seule |
 | [Argos Supervisor](https://github.com/devdownin/Kex-anHarness) | **Supervision.** Un agent qui compare le manifeste à ce qu'Argos Explorer observe, propose la supervision nécessaire et n'agit que sous une politique d'autonomie gouvernée par des humains |
 
-Chaque application a un nom et un code. Les dépôts, images, commandes et variables gardent leur nom technique.
+## La suite Argos
+
+Ce dépôt est **Argos Portal**, le point d'entrée de la suite Argos : il présente les quatre applications et les démarre
+en une seule pile. Chaque application a un nom et un code. Les dépôts, images, commandes et variables gardent leur nom technique.
 
 | Nom | Code | Dépôt | Ancien nom |
 |---|---|---|---|

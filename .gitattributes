@@ -6,3 +6,4 @@
 # The UI base is compared byte for byte with its copies.
 ui/** text=auto eol=lf
 *.woff2 binary
+*.png binary

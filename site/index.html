@@ -5,12 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ARGOS — design-to-runtime supervision for Kafka systems</title>
   <meta name="description" content="ARGOS checks that what runs on Kafka is what the architecture said would run, and says so with evidence. Argos Architect, Argos Explorer and Argos Supervisor, in one loop.">
+  <link rel="icon" type="image/svg+xml" href="brand/portal.svg">
+  <link rel="alternate icon" type="image/png" href="brand/portal-32.png">
+  <link rel="apple-touch-icon" href="brand/portal-180.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <nav>
     <div class="wrap">
-      <a class="brand" href="#">ARGOS</a>
+      <a class="brand" href="#"><img src="brand/argos-logo-dark.svg" alt="ARGOS" width="150" height="40"></a>
       <span class="links">
         <a href="#loop">The loop</a>
         <a href="#apps">Applications</a>
@@ -65,10 +68,12 @@
 
   <section id="apps">
     <div class="wrap">
-      <div class="kicker">Three applications, one job each</div>
+      <div class="kicker">The Argos suite</div>
       <h2>Design, observation, supervision</h2>
+      <p>Three applications, one job each. Argos Portal, this site and its repository, presents them and starts them as one stack.</p>
       <div class="grid">
         <div class="card">
+          <img class="app-icon" src="brand/architect-dark.svg" alt="" width="48" height="48">
           <div class="role">Design</div>
           <h3><a href="https://devdownin.github.io/myarchitect/">Argos Architect</a></h3>
           <p>Reads code, <code>catalog-info.yaml</code> and <code>argos-supervision.yaml</code>. Exports and publishes
@@ -76,12 +81,14 @@
             many repositories.</p>
         </div>
         <div class="card">
+          <img class="app-icon" src="brand/explorer-dark.svg" alt="" width="48" height="48">
           <div class="role">Observation</div>
-          <h3><a href="https://github.com/devdownin/Kafkaexplorer">Argos Explorer</a></h3>
+          <h3><a href="https://devdownin.github.io/Kafkaexplorer/">Argos Explorer</a></h3>
           <p>Flink SQL on Kafka topics, metrics, flow tracing and deployment events, served through a read-only
             MCP server. Holds the managed metrics through an idempotent reconciliation endpoint.</p>
         </div>
         <div class="card">
+          <img class="app-icon" src="brand/supervisor-dark.svg" alt="" width="48" height="48">
           <div class="role">Supervision</div>
           <h3><a href="https://devdownin.github.io/Kex-anHarness/">Argos Supervisor</a></h3>
           <p>A governed agent. Receives manifests, reconciles the expected architecture, turns each manifest into a

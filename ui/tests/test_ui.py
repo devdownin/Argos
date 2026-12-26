@@ -80,12 +80,14 @@ class Styles(unittest.TestCase):
         for path in re.findall(r'(?:src|href)="(\.\./[^"]+)"', html):
             self.assertTrue((UI / "templates" / path).resolve().is_file(), path)
 
-    def test_icons_are_plain_drawings(self):
-        icons = list((UI / "dist/icons").glob("*.svg"))
-        self.assertTrue(icons)
-        for icon in icons:
-            tags = {element.tag.split("}")[1] for element in ET.parse(icon).iter()}
-            self.assertLessEqual(tags, {"svg", "path", "rect", "circle", "line", "polyline", "polygon", "ellipse"}, icon.name)
+    def test_icons_and_logos_are_plain_drawings(self):
+        for folder in ("icons", "brand"):
+            drawings = list((UI / "dist" / folder).glob("*.svg"))
+            self.assertTrue(drawings)
+            for drawing in drawings:
+                tags = {element.tag.split("}")[1] for element in ET.parse(drawing).iter()}
+                shapes = {"svg", "g", "path", "rect", "circle", "line", "polyline", "polygon", "ellipse"}
+                self.assertLessEqual(tags, shapes, drawing.name)
 
 
 class Names(unittest.TestCase):
@@ -98,6 +100,21 @@ class Names(unittest.TestCase):
             self.assertRegex(app["code"], r"^AS-[A-Z]{3}$")
             self.assertRegex(app["name"], r"^Argos [A-Z][a-z]+$")
             self.assertIn(f".{app['badge']}{{background:var(--{app['token']})}}", css)
+
+    def test_each_application_has_its_icon_in_every_format(self):
+        css = (UI / "dist/argos.css").read_text(encoding="utf-8")
+        for app in load("apps.json"):
+            icon = UI / "dist" / app["icon"]
+            for suffix in (".svg", "-dark.svg", "-32.png", "-180.png"):
+                self.assertTrue(icon.with_name(icon.name + suffix).is_file(), icon.name + suffix)
+            shown = app["badge"].replace("ar-mark", "ar-appicon")
+            self.assertIn(f'.{shown}{{background-image:url("{app["icon"]}.svg")}}', css)
+            self.assertEqual(css.count(f'.{shown}{{background-image:url("{app["icon"]}-dark.svg")}}'), 2)
+
+    def test_the_site_shows_the_same_drawings(self):
+        # Only site/ is published on GitHub Pages: it carries its own copies.
+        for copied in (UI.parent / "site/brand").iterdir():
+            self.assertEqual(check_ui.digest(copied), check_ui.digest(UI / "dist/brand" / copied.name), copied.name)
 
     def test_no_former_name_is_displayed(self):
         former = [name for app in load("apps.json") for name in app["formerNames"]]

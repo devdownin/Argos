@@ -4,6 +4,7 @@
     "name": "Argos Portal",
     "token": "ar-id-portal",
     "badge": "ar-mark--ptl",
+    "icon": "brand/portal",
     "repository": "devdownin/Argos",
     "formerNames": [
       "ARGOS portal"
@@ -14,6 +15,7 @@
     "name": "Argos Explorer",
     "token": "ar-id-explorer",
     "badge": "ar-mark--exp",
+    "icon": "brand/explorer",
     "repository": "devdownin/Kafkaexplorer",
     "formerNames": [
       "Kafka Explorer",
@@ -25,6 +27,7 @@
     "name": "Argos Supervisor",
     "token": "ar-id-supervisor",
     "badge": "ar-mark--sup",
+    "icon": "brand/supervisor",
     "repository": "devdownin/Kex-anHarness",
     "formerNames": [
       "Kex",
@@ -36,6 +39,7 @@
     "name": "Argos Architect",
     "token": "ar-id-architect",
     "badge": "ar-mark--arc",
+    "icon": "brand/architect",
     "repository": "devdownin/myarchitect",
     "formerNames": [
       "MyArchitect",

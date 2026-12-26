@@ -10,4 +10,6 @@ key or a contract field is a major version, announced one minor version earlier.
 - Application names and codes (`apps.json`).
 - Contracts: identity, error, preferences.
 - Reference HTML shell.
+- Argos visual identity: the suite logo and symbol, one icon per application (`dist/brand/`, `ar-appicon`).
+  The application colours follow it, darkened or lightened until text on them reads at 4.5:1.
 - `check_ui.py`: installs a copy in an application, then fails when the copy is edited.
