@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 /* ARGOS shared components: native HTML elements and ar-* classes, no script. */
 .ar{font:400 14px/22px "Inter",system-ui,sans-serif;color:var(--ar-ink);background:var(--ar-bg)}
 .ar *,.ar *::before{box-sizing:border-box}

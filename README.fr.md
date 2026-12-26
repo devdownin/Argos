@@ -115,5 +115,4 @@ messages en anglais et en français, formats d'échange. Chaque application en g
 
 ## Licence
 
-GPL-3.0, sauf [`ui/`](ui/LICENSE), sous Apache-2.0 pour que chaque application puisse le copier. Chaque
-application garde sa propre licence.
+GPL-3.0, [`ui/`](ui/README.md) compris. Chaque application garde sa propre licence.

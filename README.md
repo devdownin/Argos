@@ -113,5 +113,4 @@ English and French, and exchange formats. Each application carries its own copy,
 
 ## License
 
-GPL-3.0, except [`ui/`](ui/LICENSE), under Apache-2.0 so that every application can copy it. Each
-application keeps its own license.
+GPL-3.0, [`ui/`](ui/README.md) included. Each application keeps its own license.

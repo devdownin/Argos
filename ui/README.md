@@ -57,6 +57,8 @@ pip install jsonschema==4.25.1               # test dependency only
 python3 -m unittest discover -s ui/tests
 ```
 
-Record the change in [CHANGELOG.md](CHANGELOG.md). This folder is under the
-[Apache License 2.0](LICENSE), so that GPL and AGPL applications can both copy it; fonts and icons keep
+Record the change in [CHANGELOG.md](CHANGELOG.md). This folder is under
+[GPL-3.0-or-later](LICENSE), like the rest of the repository. An AGPL-3.0 application can carry a copy:
+section 13 of both licenses allows the combination, and the copy stays under the GPL. The reverse does
+not hold: AGPL code cannot be moved here unless its authors relicense it. Fonts and icons keep
 [their own licenses](THIRD-PARTY.md).
