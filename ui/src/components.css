@@ -63,8 +63,8 @@ dialog.ar-dialog{color:var(--ar-ink)}dialog.ar-dialog:not([open]){display:none}d
 .ar-skel{height:14px;border-radius:6px;background:var(--ar-raised)}
 .ar-topbar{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;background:var(--ar-surface);border-bottom:1px solid var(--ar-line)}
 .ar-app{display:flex;gap:10px;align-items:center;font-weight:600}
-.ar-mark{display:inline-flex;align-items:center;justify-content:center;height:28px;padding:0 8px;border-radius:6px;font:700 12px/1 "Inter",system-ui,sans-serif;color:var(--ar-surface);background:var(--ar-id-kex)}
-.ar-mark--exp{background:var(--ar-id-explorer)}.ar-mark--arc{background:var(--ar-id-myarchitect)}.ar-mark--arg{background:var(--ar-id-argos)}
+.ar-mark{display:inline-flex;align-items:center;justify-content:center;height:28px;padding:0 8px;border-radius:6px;font:700 12px/1 "Inter",system-ui,sans-serif;color:var(--ar-surface);background:var(--ar-ink-2)}
+.ar-mark--sup{background:var(--ar-id-supervisor)}.ar-mark--exp{background:var(--ar-id-explorer)}.ar-mark--arc{background:var(--ar-id-architect)}.ar-mark--ptl{background:var(--ar-id-portal)}
 .ar-grow{flex:1}
 .ar-nav{width:240px;display:flex;flex-direction:column;gap:2px;padding:12px 8px;background:var(--ar-surface);border-right:1px solid var(--ar-line)}
 .ar-nav h3{padding:12px 12px 4px;font-size:12px;line-height:16px;color:var(--ar-ink-2)}

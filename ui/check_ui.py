@@ -23,7 +23,7 @@ import sys
 from pathlib import Path
 
 LOCK = "argos-ui.lock.json"
-SHARED = ("LICENSE", "THIRD-PARTY.md", "VERSION", "check_ui.py", "contracts", "dist", "messages")
+SHARED = ("LICENSE", "THIRD-PARTY.md", "VERSION", "apps.json", "check_ui.py", "contracts", "dist", "messages")
 HERE = Path(__file__).resolve().parent
 
 

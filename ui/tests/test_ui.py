@@ -88,6 +88,25 @@ class Styles(unittest.TestCase):
             self.assertLessEqual(tags, {"svg", "path", "rect", "circle", "line", "polyline", "polygon", "ellipse"}, icon.name)
 
 
+class Names(unittest.TestCase):
+    def test_each_application_has_a_badge_a_colour_and_a_consistent_code(self):
+        css = (UI / "dist/argos.css").read_text(encoding="utf-8")
+        colors = load("tokens.json")["color"]
+        apps = load("apps.json")
+        self.assertEqual({a["token"] for a in apps}, {name for name in colors if name.startswith("ar-id-")})
+        for app in apps:
+            self.assertRegex(app["code"], r"^AS-[A-Z]{3}$")
+            self.assertRegex(app["name"], r"^Argos [A-Z][a-z]+$")
+            self.assertIn(f".{app['badge']}{{background:var(--{app['token']})}}", css)
+
+    def test_no_former_name_is_displayed(self):
+        former = [name for app in load("apps.json") for name in app["formerNames"]]
+        shown = (UI / "templates/shell.html").read_text(encoding="utf-8")
+        shown += json.dumps([load("messages/en.json"), load("messages/fr.json")], ensure_ascii=False)
+        for name in former:
+            self.assertNotIn(name, shown)
+
+
 class Messages(unittest.TestCase):
     def setUp(self):
         self.en, self.fr = load("messages/en.json"), load("messages/fr.json")
@@ -123,7 +142,7 @@ class Contracts(unittest.TestCase):
         signed_in = {"mode": "sso", "displayName": "Ada", "roles": ["viewer"], "features": []}
         self.assertFalse(self.validator("whoami").is_valid(signed_in), "a session without an end date")
         self.assertTrue(self.validator("whoami").is_valid({**signed_in, "sessionExpiresAt": "2026-12-26T18:00:00Z", "added": 1}))
-        self.assertFalse(self.validator("error").is_valid({**load("contracts/examples/error.json"), "reference": "7F3K9Q"}))
+        self.assertFalse(self.validator("error").is_valid({**load("contracts/examples/error.json"), "reference": "EXP-7F3K9Q"}))
         self.assertFalse(self.validator("preferences").is_valid({"argos_theme": "blue"}))
 
 

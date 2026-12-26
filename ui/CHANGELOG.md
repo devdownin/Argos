@@ -7,6 +7,7 @@ key or a contract field is a major version, announced one minor version earlier.
 
 - Tokens for the light and dark themes, components, icons and fonts.
 - Shared messages in English (default) and French.
+- Application names and codes (`apps.json`).
 - Contracts: identity, error, preferences.
 - Reference HTML shell.
 - `check_ui.py`: installs a copy in an application, then fails when the copy is edited.
