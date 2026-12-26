@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Reference shell: top bar, side navigation, page header. Adapt it to your stack; the result is what counts. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projects · Argos Architect</title>
+<script src="../dist/theme.js"></script>
+<link rel="stylesheet" href="../dist/argos.css">
+<style>
+  body { margin: 0; }
+  .layout { display: flex; min-height: calc(100vh - 56px); }
+  main { flex: 1; min-width: 0; padding: var(--ar-space-5); }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: var(--ar-space-2); top: var(--ar-space-2); z-index: 1; padding: var(--ar-space-2); background: var(--ar-surface); }
+  @media (max-width: 1023px) { .layout > .ar-nav { display: none; } }
+</style>
+</head>
+<body class="ar">
+<a class="skip" href="#content">Skip to content</a>
+<header class="ar-topbar">
+  <span class="ar-app"><span class="ar-mark ar-mark--arc">ARC</span>Argos Architect</span>
+  <span class="ar-grow"></span>
+  <label class="ar-label" for="theme">Theme</label>
+  <select id="theme" class="ar-input" style="width:auto">
+    <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
+  </select>
+</header>
+<div class="layout">
+  <nav class="ar-nav" aria-label="Main navigation">
+    <h3>Explore</h3>
+    <a href="#projects" aria-current="page">Projects</a>
+    <a href="#reports">Reports</a>
+  </nav>
+  <main id="content" class="ar-stack" tabindex="-1">
+    <div class="ar-row"><h1 class="ar-grow">Projects</h1><button type="button" class="ar-btn ar-btn--primary" id="new">Add a project</button></div>
+    <div class="ar-tablebox">
+      <table class="ar-table">
+        <thead><tr><th scope="col">Project</th><th scope="col">State</th><th scope="col" class="ar-num">Findings</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">billing</th><td><span class="ar-state ar-state--ok">✓ Conforming</span></td><td class="ar-num">0</td></tr>
+          <tr><th scope="row">orders</th><td><span class="ar-state ar-state--unknown">? Not measured</span></td><td class="ar-num">Not measured</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+<dialog class="ar-dialog" id="dialog" aria-labelledby="dialog-title">
+  <h2 id="dialog-title">Add a project</h2>
+  <div class="ar-field"><label for="path">Folder</label><input class="ar-input" id="path"></div>
+  <form method="dialog" class="ar-actions">
+    <button class="ar-btn ar-btn--ghost" value="cancel">Cancel</button>
+    <button class="ar-btn ar-btn--primary" value="add">Add project</button>
+  </form>
+</dialog>
+<script>
+  const theme = document.querySelector('#theme');
+  theme.value = window.argosTheme.get();
+  theme.addEventListener('change', () => window.argosTheme.set(theme.value));
+  document.querySelector('#new').addEventListener('click', () => document.querySelector('#dialog').showModal());
+</script>
+</body>
+</html>
