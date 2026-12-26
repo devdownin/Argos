@@ -1,0 +1,34 @@
+name: UI base
+
+# Tests ui/, the files the applications copy: generated stylesheet up to date, contrasts, both
+# languages, contracts, and the script that installs and checks a copy.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ui/**"
+      - ".github/workflows/ui.yml"
+  pull_request:
+    paths:
+      - "ui/**"
+      - ".github/workflows/ui.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        with:
+          persist-credentials: false
+      - name: Install the test dependency
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet jsonschema==4.25.1
+      - name: Stylesheet up to date
+        run: python3 ui/build.py --check
+      - name: Tests
+        run: '"$RUNNER_TEMP/venv/bin/python" -m unittest discover -s ui/tests'

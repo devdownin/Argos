@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://devdownin.github.io/Argos/ui/contracts/preferences.schema.json",
+  "title": "Preferences shared on one host, cookie argos_theme",
+  "description": "The only preference shared between applications. Cookies are shared across the ports of a host, localStorage is not.",
+  "type": "object",
+  "required": [
+    "argos_theme"
+  ],
+  "properties": {
+    "argos_theme": {
+      "enum": [
+        "system",
+        "light",
+        "dark"
+      ]
+    }
+  }
+}

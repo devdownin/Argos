@@ -107,6 +107,13 @@ ouvre des investigations dans Kex sous sa propre identité. Voir [docs/identity.
   MyArchitect exporte de ces deux fichiers. `myarchitec supervision-manifest examples` donne la même
   empreinte.
 
+## Socle d'interface commun
+
+[`ui/`](ui/README.md) réunit ce que les applications partagent à l'écran : jetons, composants, icônes,
+messages en anglais et en français, formats d'échange. Chaque application en garde une copie, et
+[`check_ui.py`](ui/check_ui.py) échoue quand une copie est modifiée.
+
 ## Licence
 
-GPL-3.0. Chaque application garde sa propre licence.
+GPL-3.0, sauf [`ui/`](ui/LICENSE), sous Apache-2.0 pour que chaque application puisse le copier. Chaque
+application garde sa propre licence.

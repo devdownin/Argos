@@ -1,0 +1,12 @@
+# ARGOS UI changelog
+
+A fix is a patch version, an addition a minor one. Removing or renaming a token, a class, a message
+key or a contract field is a major version, announced one minor version earlier.
+
+## 1.0.0 (unreleased)
+
+- Tokens for the light and dark themes, components, icons and fonts.
+- Shared messages in English (default) and French.
+- Contracts: identity, error, preferences.
+- Reference HTML shell.
+- `check_ui.py`: installs a copy in an application, then fails when the copy is edited.

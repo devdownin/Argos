@@ -105,6 +105,13 @@ investigations in Kex under its own identity. See [docs/identity.md](docs/identi
 - [`examples/supervision-manifest.json`](examples/supervision-manifest.json): the manifest MyArchitect
   exports from those two files. `myarchitec supervision-manifest examples` gives the same content hash.
 
+## Shared UI base
+
+[`ui/`](ui/README.md) holds what the applications share on screen: tokens, components, icons, messages in
+English and French, and exchange formats. Each application carries its own copy, and
+[`check_ui.py`](ui/check_ui.py) fails when a copy is edited.
+
 ## License
 
-GPL-3.0. Each application keeps its own license.
+GPL-3.0, except [`ui/`](ui/LICENSE), under Apache-2.0 so that every application can copy it. Each
+application keeps its own license.
