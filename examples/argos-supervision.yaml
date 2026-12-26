@@ -1,5 +1,5 @@
 # The supervision contract of the component, next to its catalog-info.yaml. Everything here is
-# declared by the team: MyArchitect validates it, cites each line as the source, compares the
+# declared by the team: Argos Architect validates it, cites each line as the source, compares the
 # Kafka topics with what the code shows, and exports it as the supervision manifest
 # (`myarchitec supervision-manifest <repository>`). Nothing is inferred from the code.
 kafka:

@@ -7,22 +7,22 @@
     "realm": [
       {
         "name": "alerts",
-        "description": "Kex: deposit alerts on /api/agent/investigations/alerts, nothing else"
+        "description": "Argos Supervisor: deposit alerts on /api/agent/investigations/alerts, nothing else"
       },
       {
         "name": "operator",
-        "description": "Kex: OPERATOR"
+        "description": "Argos Supervisor: OPERATOR"
       },
       {
         "name": "admin",
-        "description": "Kex: ADMIN"
+        "description": "Argos Supervisor: ADMIN"
       }
     ]
   },
   "clientScopes": [
     {
       "name": "argos-subject",
-      "description": "The sub claim, which Kafka Explorer and MyArchitect require (Keycloak's own 'basic' scope is not relied on)",
+      "description": "The sub claim, which Argos Explorer and Argos Architect require (Keycloak's own 'basic' scope is not relied on)",
       "protocol": "openid-connect",
       "attributes": {
         "include.in.token.scope": "false",
@@ -42,7 +42,7 @@
     },
     {
       "name": "mcp.read",
-      "description": "Read Kafka Explorer's MCP server",
+      "description": "Read Argos Explorer's MCP server",
       "protocol": "openid-connect",
       "attributes": {
         "include.in.token.scope": "true",
@@ -63,7 +63,7 @@
     },
     {
       "name": "myarchitec.read",
-      "description": "Read MyArchitect's MCP server",
+      "description": "Read Argos Architect's MCP server",
       "protocol": "openid-connect",
       "attributes": {
         "include.in.token.scope": "true",
@@ -84,7 +84,7 @@
     },
     {
       "name": "kex-roles",
-      "description": "Realm roles in a flat \"roles\" claim, as Kex reads them",
+      "description": "Realm roles in a flat \"roles\" claim, as Argos Supervisor reads them",
       "protocol": "openid-connect",
       "attributes": {
         "include.in.token.scope": "false",
@@ -110,7 +110,7 @@
   "clients": [
     {
       "clientId": "kex",
-      "name": "Kex agent (service identity)",
+      "name": "Argos Supervisor (service identity)",
       "enabled": true,
       "publicClient": false,
       "clientAuthenticatorType": "client-secret",
