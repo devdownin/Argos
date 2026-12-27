@@ -118,8 +118,8 @@ services:
       SPECTRA_STARTUP_AUTO_INSTALL_MODELS: ${SPECTRA_AUTO_INSTALL_MODELS:-true}
       # Read Argos Architect deliverables (/audit-output/rag) and Argos Supervisor feedback (/rag-feedback)
       SPECTRA_SOURCES_LOCAL_ROOTS: /app/sources,/audit-output,/rag-feedback
-      # Event-driven sync on argos.manifests.published (disabled by default, like every Argos step)
-      SPECTRA_ARGOS_MANIFEST_SYNC_ENABLED: ${SPECTRA_ARGOS_MANIFEST_SYNC_ENABLED:-false}
+      # Event-driven sync on argos.manifests.published (enabled by default in compose.rag.yml; set false to disable)
+      SPECTRA_ARGOS_MANIFEST_SYNC_ENABLED: ${SPECTRA_ARGOS_MANIFEST_SYNC_ENABLED:-true}
       SPECTRA_ARGOS_MANIFEST_SYNC_BOOTSTRAP_SERVERS: kafka:29092
       SPECTRA_ARGOS_MANIFEST_SYNC_TOPIC: ${ARGOS_MANIFESTS_TOPIC:-argos.manifests.published}
       SPECTRA_ARGOS_MANIFEST_SYNC_COLLECTION: ${SPECTRA_ARGOS_COLLECTION:-argos_architecture}
@@ -151,7 +151,7 @@ services:
       start_period: 10s
     restart: unless-stopped
 
-  # Wire Argos RAG's read-only MCP server into Argos Supervisor (`kex`), plus optional feedback export.
+  # Wire Argos RAG's read-only MCP server, operational feedback export, and STALE doc freshness into Supervisor (`kex`).
   kex:
     depends_on:
       spectra-api:
@@ -161,9 +161,13 @@ services:
       SPECTRA_API_KEY: ${SPECTRA_API_KEY:?set it in .env (openssl rand -hex 32)}
       SPRING_AI_MCP_CLIENT_STREAMABLEHTTP_CONNECTIONS_SPECTRALLM_URL: http://spectra-api:8080
       SPRING_AI_MCP_CLIENT_STREAMABLEHTTP_CONNECTIONS_SPECTRALLM_ENDPOINT: /mcp
-      # Operational feedback export (CLOSED postmortems & APPROVED runbooks -> /rag-feedback, off by default)
-      KEX_AGENT_RAG_FEEDBACK_ENABLED: ${KEX_ARGOS_RAG_FEEDBACK_ENABLED:-false}
+      # Operational feedback export (CLOSED postmortems & APPROVED runbooks -> /rag-feedback, on by default here)
+      KEX_AGENT_RAG_FEEDBACK_ENABLED: ${KEX_ARGOS_RAG_FEEDBACK_ENABLED:-true}
       KEX_AGENT_RAG_FEEDBACK_EXPORT_DIR: /app/rag-feedback
+      # Read-only STALE/MISSING documentation freshness monitor against Argos RAG (on by default)
+      KEX_ARGOS_DOC_FRESHNESS_ENABLED: ${KEX_ARGOS_DOC_FRESHNESS_ENABLED:-true}
+      KEX_ARGOS_DOC_FRESHNESS_RAG_URL: http://spectra-api:8080
+      KEX_ARGOS_DOC_FRESHNESS_COLLECTION: ${SPECTRA_ARGOS_COLLECTION:-argos_architecture}
     volumes:
       - rag_feedback:/app/rag-feedback
 

@@ -36,27 +36,29 @@ Ce que fait `rag-export` :
 - bloque l'export si un secret non masqué est détecté (`SECRET_EXPOSURE_BLOCKED`) ;
 - écrit sous `/audit-output/rag/<component_id>/` et retire les anciens `.md` obsolètes.
 
-## 2. Démarrer la pile avec `compose.rag.yml`
+## 2. Démarrer la pile avec `compose.rag.yml` (synergies actives par défaut)
 
 `compose.rag.yml` monte `audit_output` en lecture seule sur `/audit-output` et `rag_feedback` en
 lecture seule sur `/rag-feedback` dans `spectra-api`, avec
 `SPECTRA_SOURCES_LOCAL_ROOTS=/app/sources,/audit-output,/rag-feedback`.
 
-Pour activer la **synchronisation événementielle** sur `argos.manifests.published` et/ou le
-**retour d'expérience Supervisor → RAG** (tous deux éteints par défaut, comme chaque étape d'ARGOS),
-ajoutez dans `.env` :
+Dès que la surcouche `compose.rag.yml` est lancée, les synergies suivantes sont **activées par
+défaut** (chacune reste désactivable dans `.env` en la passant à `false`) :
 
-```dotenv
-SPECTRA_API_KEY=<votre-clé-32-octets>
-SPECTRA_ARGOS_MANIFEST_SYNC_ENABLED=true
-SPECTRA_ARGOS_COLLECTION=argos_architecture
-KEX_ARGOS_RAG_FEEDBACK_ENABLED=true
-```
+- `SPECTRA_ARGOS_MANIFEST_SYNC_ENABLED=true` : resynchronisation événementielle sur
+  `argos.manifests.published` (avec cooldown de 15 s) ;
+- `KEX_ARGOS_RAG_FEEDBACK_ENABLED=true` : export des post-mortems `CLOSED` et runbooks `APPROVED`
+  (masqués par `ToolOutputScrubber`) vers `/rag-feedback` ;
+- `KEX_ARGOS_DOC_FRESHNESS_ENABLED=true` : contrôle en lecture seule de la fraîcheur documentaire
+  (`FRESH` / `STALE` / `MISSING`) par rapport aux manifestes en vigueur.
 
-Puis démarrez la pile :
+**Pourquoi par défaut dans la surcouche ?** Ces trois mécanismes respectent strictement les
+garde-fous ARGOS (aucune mutation de production, lecture seule côté MCP et fraîcheur, export limité
+aux seuls artefacts validés `CLOSED`/`APPROVED`, identité `component_id` jamais devinée, masquage
+anti-secrets obligatoire). Il suffit donc de poser `SPECTRA_API_KEY` dans `.env` et de démarrer :
 
 ```bash
-docker compose -f compose.yml -f compose.rag.yml up -d
+docker compose -f compose.yml -f compose.rag.yml -f compose.prometheus.yml up -d
 ```
 
 ## 3. Enregistrer les sources synchronisées dans Argos RAG
@@ -77,34 +79,29 @@ Lors de la synchronisation, Argos RAG :
 2. remplace atomiquement un document modifié (Qdrant + BM25) et purge les fichiers disparus
    (notamment lorsqu'un runbook est retiré côté Supervisor) ;
 3. déclenche automatiquement une synchronisation (avec cooldown de 15 s) à chaque événement
-   `argos.manifests.published` lorsque `SPECTRA_ARGOS_MANIFEST_SYNC_ENABLED=true`.
+   `argos.manifests.published`.
 
-## 4. Interroger par composant depuis Argos Supervisor
+## 4. Interroger par composant et corréler les déploiements depuis Argos Supervisor
 
 L'outil MCP en lecture seule `spectra_search` accepte deux filtres optionnels :
 
 - `componentId` : identifiant Backstage/Argos du composant (ex. `order-service`) ;
-- `docType` : type de livrable Architect (`DEX`, `DAT`, `DAA`, `SPEC`, `ADR`, `DOSSIER`…) ou de
+- `docType` : livrable Architect (`DEX`, `DAT`, `DAA`, `SPEC`, `ADR`, `PR_IMPACT`, `DOSSIER`…) ou
   retour d'expérience Supervisor (`POSTMORTEM`, `RUNBOOK`).
 
-Exemple d'appel MCP lors d'une alerte AMIS sur `order-service` :
+Pendant une investigation d'alerte, `InvestigationRunner` combine automatiquement :
 
-```json
-{
-  "name": "spectra_search",
-  "arguments": {
-    "question": "procédure d'escalade lag consommateur orders.created",
-    "collection": "argos_architecture",
-    "componentId": "order-service",
-    "docType": "DEX",
-    "maxPassages": 5
-  }
-}
-```
+1. **les preuves de déploiement et de changement** (`kex_deployment_events`, famille indépendante
+   `deployments`, et `kex_recent_changes` sur une fenêtre de 2 h) pour tester ou écarter une
+   régression de release dès le premier tour ;
+2. **le recoupement `PR_IMPACT`** : si un déploiement récent ressort, l'agent interroge
+   `spectra_search(componentId=..., docType="PR_IMPACT")` pour voir exactement quels contrats,
+   topics ou règles ont changé dans cette PR ;
+3. **la recherche ciblée `DEX` / `POSTMORTEM` / `RUNBOOK`** suivie de `spectra_read_document`.
 
 ## 5. Retour d'expérience Supervisor → Argos RAG (`POSTMORTEM` & `RUNBOOK`)
 
-Lorsque `KEX_ARGOS_RAG_FEEDBACK_ENABLED=true` :
+Actif par défaut dans `compose.rag.yml` (`KEX_ARGOS_RAG_FEEDBACK_ENABLED=true`) :
 
 - chaque investigation clôturée (`CLOSED`, validée par vérification ou confirmation humaine) est
   exportée dans `/app/rag-feedback/postmortems/<component_id|_unscoped>/INC-*.md` avec
@@ -118,3 +115,30 @@ Lorsque `KEX_ARGOS_RAG_FEEDBACK_ENABLED=true` :
   curl -fsS -H "Authorization: Bearer $KEX_AGENT_API_KEY" http://localhost:8081/api/agent/rag-feedback/status
   curl -fsS -X POST -H "Authorization: Bearer $KEX_AGENT_API_KEY" http://localhost:8081/api/agent/rag-feedback/export
   ```
+
+## 6. Détection de fraîcheur documentaire (`STALE` / `MISSING`) et rafraîchissement
+
+Actif par défaut dans `compose.rag.yml` (`KEX_ARGOS_DOC_FRESHNESS_ENABLED=true`) : Argos Supervisor
+interroge `GET /api/sources/argos-freshness?collection=argos_architecture` côté Argos RAG (requête
+SQL pure, sans charge Qdrant) et compare le `argos_commit_sha` indexé au commit du manifeste en
+vigueur :
+
+- `FRESH` : `argos_commit_sha` aligné avec le manifeste en vigueur et `DEX` présent ;
+- `STALE` : `argos_commit_sha` en retard sur la version déployée → alerte Prometheus
+  `ArgosDocumentationStale` et avertissement explicite injecté dans `InvestigationRunner` pour
+  empêcher l'agent de suivre un vieux `DEX` sans recoupement runtime ;
+- `MISSING` : composant supervisé sans `DEX` indexé → alerte `ArgosDocumentationMissing`.
+
+Consulter ou forcer un contrôle immédiat :
+
+```bash
+curl -fsS -H "Authorization: Bearer $KEX_AGENT_API_KEY" http://localhost:8081/api/agent/supervision/sync/doc-freshness
+curl -fsS -X POST -H "Authorization: Bearer $KEX_AGENT_API_KEY" http://localhost:8081/api/agent/supervision/sync/doc-freshness/check
+```
+
+Pour rafraîchir un composant `STALE` :
+
+```bash
+myarchitec rag-export /audit-output --source /target
+SPECTRA_API_KEY=<votre-clé> ./stack/rag/register-architect-source.sh --sync
+```

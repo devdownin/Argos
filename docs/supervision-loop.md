@@ -89,22 +89,24 @@ Avec la clé d'Argos Supervisor (`Authorization: Bearer $KEX_AGENT_API_KEY`, rô
 | Voir ce qui serait envoyé (Explorer + processus Supervisor) | `GET …/proposals/{id}/plan` |
 | Appliquer (pas par l'approbateur) | `POST …/proposals/{id}/apply` |
 | Dérive (Explorer + processus Supervisor) | `GET /api/agent/supervision/sync/drift` |
+| Fraîcheur documentaire Argos RAG (`FRESH`/`STALE`/`MISSING`) | `GET /api/agent/supervision/sync/doc-freshness` |
 | Exigences mesurées dans Prometheus | `GET /api/agent/supervision/requirements` |
 
 Le cycle de réconciliation tourne aussi seul, toutes les cinq minutes. Les mêmes gestes sont dans la
 console d'Argos Supervisor, écran *Décisions & approbations*, panneau « Configuration de la supervision » : il
 n'apparaît que si la réception est allumée, et le bouton d'application que si la réconciliation l'est.
 
-Lorsque `KEX_ARGOS_SYNC_PROCESSES=true`, chaque processus déclaré dans les `flow_links` d'une
-proposition approuvée est réconcilié dans Argos Supervisor avec ses topics physiques résolus pour
-`KEX_ARGOS_SYNC_ENVIRONMENT`, ses consumer groups, sa clé métier et son `componentId`. Un processus
-statique d'`application.yml` ou saisi manuellement sans le même `componentId` n'est **jamais**
-écrasé (la réconciliation passe en `FAILED` avec motif de conflit).
+Lorsque `KEX_ARGOS_SYNC_PROCESSES=true` (actif par défaut dans `compose.prometheus.yml`), chaque
+processus déclaré dans les `flow_links` d'une proposition approuvée est réconcilié dans Argos
+Supervisor avec ses topics physiques résolus pour `KEX_ARGOS_SYNC_ENVIRONMENT`, ses consumer
+groups, sa clé métier et son `componentId`. Un processus statique d'`application.yml` ou saisi
+manuellement sans le même `componentId` n'est **jamais** écrasé (la réconciliation passe en `FAILED`
+avec motif de conflit).
 
 ## 5. Mesurer la boucle dans Prometheus
 
 `http://localhost:8081/actuator/prometheus` (collecté automatiquement par `compose.prometheus.yml`
-sur `http://localhost:9090` avec les règles [`stack/prometheus/argos-alerts.yml`](../stack/prometheus/argos-alerts.yml))
+sur `http://localhost:9090` avec les 7 règles [`stack/prometheus/argos-alerts.yml`](../stack/prometheus/argos-alerts.yml))
 expose les métriques `kex_argos_*` :
 
 | Métrique | Couvre |
@@ -120,6 +122,8 @@ expose les métriques `kex_argos_*` :
 | `kex_argos_managed_processes` | Nombre de processus supervisés gérés par un manifeste ARGOS |
 | `kex_argos_drift_components{status}` | Composants par état de dérive (Explorer + processus Supervisor), `UNKNOWN` compris |
 | `kex_argos_drift_check_age_seconds` | Âge du plus ancien contrôle de dérive (`NaN` sans contrôle) |
+| `kex_argos_doc_freshness_components{status}` | Composants par fraîcheur documentaire Argos RAG (`FRESH`, `STALE`, `MISSING`, `UNKNOWN`) |
+| `kex_argos_doc_freshness_check_age_seconds` | Âge du plus ancien contrôle de fraîcheur documentaire (`NaN` sans contrôle) |
 | `kex_argos_requirements{status}` | Exigences `data_source: prometheus` par verdict (`HELD`, `BREACHED`, `INCONCLUSIVE`, `UNSUPPORTED`) |
 
 ## Limites connues

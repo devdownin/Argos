@@ -125,14 +125,15 @@ contrôle lecture seule des ENF `data_source: prometheus`). Voir [docs/identity.
 
 `compose.rag.yml` ajoute [Argos RAG](https://github.com/devdownin/SpectraLLM) (interface sur
 `http://localhost:8088`, API et MCP en lecture seule sur `http://localhost:8089/mcp`) depuis les images
-Docker Hub publiées, monte le volume `audit_output` d'Argos Architect en lecture seule dans Argos RAG
-et le branche sur Argos Supervisor. Renseignez `SPECTRA_API_KEY` dans `.env` (prévoir ~16 Go de RAM
-et ~4,8 Go de modèles GGUF locaux au premier démarrage). Voir [docs/rag-sync.md](docs/rag-sync.md)
-pour exporter les livrables Architect (`myarchitec rag-export`) et activer la synchronisation
-événementielle sur `argos.manifests.published` :
+Docker Hub publiées, monte les volumes `audit_output` (Argos Architect) et `rag_feedback` (Argos
+Supervisor) en lecture seule dans Argos RAG, et active par défaut la synchronisation événementielle
+sur `argos.manifests.published`, le retour d'expérience (`POSTMORTEM` `CLOSED` et `RUNBOOK` `APPROVED`)
+et le contrôle de fraîcheur documentaire `STALE`/`MISSING` (chacun désactivable dans `.env`).
+Renseignez `SPECTRA_API_KEY` dans `.env` (prévoir ~16 Go de RAM et ~4,8 Go de modèles GGUF locaux au
+premier démarrage). Voir [docs/rag-sync.md](docs/rag-sync.md) :
 
 ```bash
-docker compose -f compose.yml -f compose.rag.yml up -d
+docker compose -f compose.yml -f compose.rag.yml -f compose.prometheus.yml up -d
 ```
 
 ## Exemples
