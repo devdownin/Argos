@@ -116,8 +116,17 @@ services:
       SPECTRA_MCP_ENABLED: "true"
       SPECTRA_API_KEY: ${SPECTRA_API_KEY:?set it in .env (openssl rand -hex 32)}
       SPECTRA_STARTUP_AUTO_INSTALL_MODELS: ${SPECTRA_AUTO_INSTALL_MODELS:-true}
+      # Read Argos Architect deliverables exported to /audit-output/rag/<component_id>/*.md
+      SPECTRA_SOURCES_LOCAL_ROOTS: /app/sources,/audit-output
+      # Event-driven sync on argos.manifests.published (disabled by default, like every Argos step)
+      SPECTRA_ARGOS_MANIFEST_SYNC_ENABLED: ${SPECTRA_ARGOS_MANIFEST_SYNC_ENABLED:-false}
+      SPECTRA_ARGOS_MANIFEST_SYNC_BOOTSTRAP_SERVERS: kafka:29092
+      SPECTRA_ARGOS_MANIFEST_SYNC_TOPIC: ${ARGOS_MANIFESTS_TOPIC:-argos.manifests.published}
+      SPECTRA_ARGOS_MANIFEST_SYNC_COLLECTION: ${SPECTRA_ARGOS_COLLECTION:-argos_architecture}
+      SPECTRA_ARGOS_MANIFEST_SYNC_COOLDOWN_SECONDS: ${SPECTRA_ARGOS_MANIFEST_SYNC_COOLDOWN_SECONDS:-15}
     volumes:
       - spectra_data:/app/data
+      - audit_output:/audit-output:ro
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health/readiness"]
       interval: 20s

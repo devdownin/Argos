@@ -122,8 +122,11 @@ ouvre des investigations dans Argos Supervisor sous sa propre identité. Voir [d
 
 `compose.rag.yml` ajoute [Argos RAG](https://github.com/devdownin/SpectraLLM) (interface sur
 `http://localhost:8088`, API et MCP en lecture seule sur `http://localhost:8089/mcp`) depuis les images
-Docker Hub publiées et le branche sur Argos Supervisor. Renseignez `SPECTRA_API_KEY` dans `.env`
-(prévoir ~16 Go de RAM et ~4,8 Go de modèles GGUF locaux au premier démarrage) :
+Docker Hub publiées, monte le volume `audit_output` d'Argos Architect en lecture seule dans Argos RAG
+et le branche sur Argos Supervisor. Renseignez `SPECTRA_API_KEY` dans `.env` (prévoir ~16 Go de RAM
+et ~4,8 Go de modèles GGUF locaux au premier démarrage). Voir [docs/rag-sync.md](docs/rag-sync.md)
+pour exporter les livrables Architect (`myarchitec rag-export`) et activer la synchronisation
+événementielle sur `argos.manifests.published` :
 
 ```bash
 docker compose -f compose.yml -f compose.rag.yml up -d
