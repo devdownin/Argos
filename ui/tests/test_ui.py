@@ -98,7 +98,7 @@ class Names(unittest.TestCase):
         self.assertEqual({a["token"] for a in apps}, {name for name in colors if name.startswith("ar-id-")})
         for app in apps:
             self.assertRegex(app["code"], r"^AS-[A-Z]{3}$")
-            self.assertRegex(app["name"], r"^Argos [A-Z][a-z]+$")
+            self.assertRegex(app["name"], r"^Argos ([A-Z][a-z]+|[A-Z]{2,})$")
             self.assertIn(f".{app['badge']}{{background:var(--{app['token']})}}", css)
 
     def test_each_application_has_its_icon_in_every_format(self):

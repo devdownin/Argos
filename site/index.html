@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ARGOS — design-to-runtime supervision for Kafka systems</title>
-  <meta name="description" content="ARGOS checks that what runs on Kafka is what the architecture said would run, and says so with evidence. Argos Architect, Argos Explorer and Argos Supervisor, in one loop.">
+  <meta name="description" content="ARGOS checks that what runs on Kafka is what the architecture said would run, and says so with evidence. Argos Architect, Argos Explorer, Argos Supervisor and Argos RAG, in one suite.">
   <link rel="icon" type="image/svg+xml" href="brand/portal.svg">
   <link rel="alternate icon" type="image/png" href="brand/portal-32.png">
   <link rel="apple-touch-icon" href="brand/portal-180.png">
@@ -69,8 +69,8 @@
   <section id="apps">
     <div class="wrap">
       <div class="kicker">The Argos suite</div>
-      <h2>Design, observation, supervision</h2>
-      <p>Three applications, one job each. Argos Portal, this site and its repository, presents them and starts them as one stack.</p>
+      <h2>Design, observation, supervision, knowledge</h2>
+      <p>Four applications, one job each. Argos Portal, this site and its repository, presents them and starts them as one stack.</p>
       <div class="grid">
         <div class="card">
           <img class="app-icon" src="brand/architect-dark.svg" alt="" width="48" height="48">
@@ -93,6 +93,13 @@
           <h3><a href="https://devdownin.github.io/Kex-anHarness/">Argos Supervisor</a></h3>
           <p>A governed agent. Receives manifests, reconciles the expected architecture, turns each manifest into a
             proposal, applies approved ones to Argos Explorer and reports drift.</p>
+        </div>
+        <div class="card">
+          <img class="app-icon" src="brand/rag-dark.svg" alt="" width="48" height="48">
+          <div class="role">Knowledge</div>
+          <h3><a href="https://devdownin.github.io/SpectraLLM/">Argos RAG</a></h3>
+          <p>100% local document RAG with cited sources, QLoRA/DPO fine-tuning to GGUF, and a read-only MCP
+            server that exposes runbooks and architecture dossiers to Argos Supervisor.</p>
         </div>
       </div>
     </div>
@@ -149,7 +156,9 @@ docker compose up -d</code></pre>
       </div>
       <p class="note">The ARGOS loop is off in this stack. <a href="https://github.com/devdownin/Argos/blob/main/docs/supervision-loop.md">Turning the loop on</a>
         walks through declaring a component, publishing its manifest and enabling reception, proposals and
-        reconciliation. Everything is bound to <code>127.0.0.1</code>: do not expose the stack as is.</p>
+        reconciliation. Add <code>-f compose.rag.yml</code> (with <code>SPECTRA_API_KEY</code> in <code>.env</code>)
+        to start Argos RAG on <code>http://localhost:8088</code> / <code>8089</code> and wire its read-only MCP
+        server into Argos Supervisor. Everything is bound to <code>127.0.0.1</code>: do not expose the stack as is.</p>
     </div>
   </section>
 

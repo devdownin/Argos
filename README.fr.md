@@ -20,7 +20,7 @@ conception ou si la conception était fausse.
 
 ## Comment ARGOS ferme la boucle
 
-ARGOS relie trois applications open source, chacune dans son rôle. La boucle ci-dessous est la
+ARGOS relie quatre applications open source, chacune dans son rôle. La boucle ci-dessous est la
 cible ; [État](#état) dit ce qui tourne aujourd'hui.
 
 | Application | Rôle dans ARGOS |
@@ -28,10 +28,11 @@ cible ; [État](#état) dit ce qui tourne aujourd'hui.
 | [Argos Architect](https://github.com/devdownin/myarchitect) | **Conception.** Lit le code et le `catalog-info.yaml` de chaque dépôt, et exporte un manifeste de supervision : identité, contrats Kafka, flux et exigences typées, avec une empreinte de contenu |
 | [Argos Explorer](https://github.com/devdownin/Kafkaexplorer) | **Observation.** Flink SQL sur les topics, métriques, traçage de flux et événements de déploiement, servis aux agents par un serveur MCP en lecture seule |
 | [Argos Supervisor](https://github.com/devdownin/Kex-anHarness) | **Supervision.** Un agent qui compare le manifeste à ce qu'Argos Explorer observe, propose la supervision nécessaire et n'agit que sous une politique d'autonomie gouvernée par des humains |
+| [Argos RAG](https://github.com/devdownin/SpectraLLM) | **Connaissance.** RAG documentaire 100 % local avec sources citées, fine-tuning QLoRA/DPO en GGUF et serveur MCP en lecture seule exposant runbooks et dossiers d'architecture aux agents |
 
 ## La suite Argos
 
-Ce dépôt est **Argos Portal**, le point d'entrée de la suite Argos : il présente les quatre applications et les démarre
+Ce dépôt est **Argos Portal**, le point d'entrée de la suite Argos : il présente les cinq applications et les démarre
 en une seule pile. Chaque application a un nom et un code. Les dépôts, images, commandes et variables gardent leur nom technique.
 
 | Nom | Code | Dépôt | Ancien nom |
@@ -40,12 +41,14 @@ en une seule pile. Chaque application a un nom et un code. Les dépôts, images,
 | Argos Explorer | `AS-EXP` | [`Kafkaexplorer`](https://github.com/devdownin/Kafkaexplorer) | Kafka Explorer, Kafka SQL Explorer |
 | Argos Supervisor | `AS-SUP` | [`Kex-anHarness`](https://github.com/devdownin/Kex-anHarness) | Kex, Kex Agent AI |
 | Argos Architect | `AS-ARC` | [`myarchitect`](https://github.com/devdownin/myarchitect) | MyArchitect, MyArchitec |
+| Argos RAG | `AS-RAG` | [`SpectraLLM`](https://github.com/devdownin/SpectraLLM) | SpectraLLM, Spectra |
 
 ```mermaid
 flowchart LR
     R[Dépôts<br/>code + catalog-info.yaml] --> M[Argos Architect<br/>manifeste de supervision]
     M -- manifeste, par commit --> K[Argos Supervisor<br/>conformité]
     E[Argos Explorer<br/>métriques, flux, déploiements] -- MCP, lecture seule --> K
+    G[Argos RAG<br/>runbooks et corpus cités] -- MCP, lecture seule --> K
     K -- réconciliation des métriques --> E
     K -- preuves signées --> M
 ```
@@ -114,6 +117,17 @@ est locale. Ne l'exposez pas telle quelle : voir les notes de sécurité de chaq
 `compose.identity.yml` ajoute Keycloak et remplace les jetons statiques entre les applications par des
 jetons de service de courte durée (`client_credentials`). `compose.alerts.yml` ajoute un Alertmanager qui
 ouvre des investigations dans Argos Supervisor sous sa propre identité. Voir [docs/identity.md](docs/identity.md).
+
+### Base de connaissances privée (Argos RAG)
+
+`compose.rag.yml` ajoute [Argos RAG](https://github.com/devdownin/SpectraLLM) (interface sur
+`http://localhost:8088`, API et MCP en lecture seule sur `http://localhost:8089/mcp`) depuis les images
+Docker Hub publiées et le branche sur Argos Supervisor. Renseignez `SPECTRA_API_KEY` dans `.env`
+(prévoir ~16 Go de RAM et ~4,8 Go de modèles GGUF locaux au premier démarrage) :
+
+```bash
+docker compose -f compose.yml -f compose.rag.yml up -d
+```
 
 ## Exemples
 
