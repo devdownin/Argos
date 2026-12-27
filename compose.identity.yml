@@ -69,18 +69,18 @@ services:
     environment:
       EXPLORER_MCP_AUTH_TOKEN: ""
       MYARCHITEC_MCP_AUTH_TOKEN: ""
-      # The whole kex.mcp.bearer-tokens list is replaced: a list set here does not merge with the
-      # application's defaults, so both entries are written out.
-      KEX_MCP_BEARERTOKENS_0_URLPREFIX: http://explorer:8080
-      KEX_MCP_BEARERTOKENS_0_CLIENTCREDENTIALS_TOKENURI: http://keycloak:8080/realms/argos/protocol/openid-connect/token
-      KEX_MCP_BEARERTOKENS_0_CLIENTCREDENTIALS_CLIENTID: kex
-      KEX_MCP_BEARERTOKENS_0_CLIENTCREDENTIALS_CLIENTSECRET: ${KEX_OIDC_CLIENT_SECRET}
-      KEX_MCP_BEARERTOKENS_0_CLIENTCREDENTIALS_SCOPE: mcp.read
-      KEX_MCP_BEARERTOKENS_1_URLPREFIX: http://myarchitect:8090
-      KEX_MCP_BEARERTOKENS_1_CLIENTCREDENTIALS_TOKENURI: http://keycloak:8080/realms/argos/protocol/openid-connect/token
-      KEX_MCP_BEARERTOKENS_1_CLIENTCREDENTIALS_CLIENTID: kex
-      KEX_MCP_BEARERTOKENS_1_CLIENTCREDENTIALS_CLIENTSECRET: ${KEX_OIDC_CLIENT_SECRET}
-      KEX_MCP_BEARERTOKENS_1_CLIENTCREDENTIALS_SCOPE: myarchitec.read
+      # Keyed map kex.mcp.tokens.<name>.* merges cleanly across overlays (e.g. compose.identity.yml + compose.rag.yml)
+      # without replacing the positional kex.mcp.bearer-tokens list.
+      KEX_MCP_TOKENS_EXPLORER_URLPREFIX: http://explorer:8080
+      KEX_MCP_TOKENS_EXPLORER_CLIENTCREDENTIALS_TOKENURI: http://keycloak:8080/realms/argos/protocol/openid-connect/token
+      KEX_MCP_TOKENS_EXPLORER_CLIENTCREDENTIALS_CLIENTID: kex
+      KEX_MCP_TOKENS_EXPLORER_CLIENTCREDENTIALS_CLIENTSECRET: ${KEX_OIDC_CLIENT_SECRET}
+      KEX_MCP_TOKENS_EXPLORER_CLIENTCREDENTIALS_SCOPE: mcp.read
+      KEX_MCP_TOKENS_MYARCHITEC_URLPREFIX: http://myarchitect:8090
+      KEX_MCP_TOKENS_MYARCHITEC_CLIENTCREDENTIALS_TOKENURI: http://keycloak:8080/realms/argos/protocol/openid-connect/token
+      KEX_MCP_TOKENS_MYARCHITEC_CLIENTCREDENTIALS_CLIENTID: kex
+      KEX_MCP_TOKENS_MYARCHITEC_CLIENTCREDENTIALS_CLIENTSECRET: ${KEX_OIDC_CLIENT_SECRET}
+      KEX_MCP_TOKENS_MYARCHITEC_CLIENTCREDENTIALS_SCOPE: myarchitec.read
       # Argos Supervisor as a resource server: provider tokens are accepted beside the API keys, roles read from
       # the flat "roles" claim (realm roles alerts / operator / admin match Argos Supervisor's roles by name).
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://keycloak:8080/realms/argos

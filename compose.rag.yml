@@ -161,12 +161,17 @@ services:
       SPECTRA_API_KEY: ${SPECTRA_API_KEY:?set it in .env (openssl rand -hex 32)}
       SPRING_AI_MCP_CLIENT_STREAMABLEHTTP_CONNECTIONS_SPECTRALLM_URL: http://spectra-api:8080
       SPRING_AI_MCP_CLIENT_STREAMABLEHTTP_CONNECTIONS_SPECTRALLM_ENDPOINT: /mcp
+      # Keyed token entry merges cleanly alongside compose.identity.yml (never clobbered by positional lists).
+      KEX_MCP_TOKENS_SPECTRALLM_URLPREFIX: http://spectra-api:8080
+      KEX_MCP_TOKENS_SPECTRALLM_TOKEN: ${SPECTRA_API_KEY}
+      KEX_MCP_TOKENS_SPECTRALLM_HEADER: X-API-Key
       # Operational feedback export (CLOSED postmortems & APPROVED runbooks -> /rag-feedback, on by default here)
       KEX_AGENT_RAG_FEEDBACK_ENABLED: ${KEX_ARGOS_RAG_FEEDBACK_ENABLED:-true}
       KEX_AGENT_RAG_FEEDBACK_EXPORT_DIR: /app/rag-feedback
       # Read-only STALE/MISSING documentation freshness monitor against Argos RAG (on by default)
       KEX_ARGOS_DOC_FRESHNESS_ENABLED: ${KEX_ARGOS_DOC_FRESHNESS_ENABLED:-true}
       KEX_ARGOS_DOC_FRESHNESS_RAG_URL: http://spectra-api:8080
+      KEX_ARGOS_DOC_FRESHNESS_API_KEY: ${SPECTRA_API_KEY}
       KEX_ARGOS_DOC_FRESHNESS_COLLECTION: ${SPECTRA_ARGOS_COLLECTION:-argos_architecture}
     volumes:
       - rag_feedback:/app/rag-feedback

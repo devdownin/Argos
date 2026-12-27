@@ -32,8 +32,9 @@ target; [Status](#status) says what runs today.
 
 ## The Argos suite
 
-This repository is **Argos Portal**, the entry point of the Argos suite: it presents the five applications and starts
-them as one stack. Each application has a name and a code. The repositories, images, commands and variables keep their technical names.
+This repository is **Argos Portal**, the entry point of the Argos suite: it presents the six applications, hosts
+their shared UI base and canonical contracts (`contracts/`), and starts the server stack as one Compose assembly.
+Each application has a name and a code. The repositories, images, commands and variables keep their technical names.
 
 | Name | Code | Repository | Formerly |
 |---|---|---|---|
@@ -42,6 +43,7 @@ them as one stack. Each application has a name and a code. The repositories, ima
 | Argos Supervisor | `AS-SUP` | [`Kex-anHarness`](https://github.com/devdownin/Kex-anHarness) | Kex, Kex Agent AI |
 | Argos Architect | `AS-ARC` | [`myarchitect`](https://github.com/devdownin/myarchitect) | MyArchitect, MyArchitec |
 | Argos RAG | `AS-RAG` | [`SpectraLLM`](https://github.com/devdownin/SpectraLLM) | SpectraLLM, Spectra |
+| Argos Pocket | `AS-PKT` | [`kex-pocket`](https://github.com/devdownin/kex-pocket) | Kex Pocket, kex-pocket |
 
 ```mermaid
 flowchart LR

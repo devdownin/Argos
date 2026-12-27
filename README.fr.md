@@ -32,8 +32,9 @@ cible ; [État](#état) dit ce qui tourne aujourd'hui.
 
 ## La suite Argos
 
-Ce dépôt est **Argos Portal**, le point d'entrée de la suite Argos : il présente les cinq applications et les démarre
-en une seule pile. Chaque application a un nom et un code. Les dépôts, images, commandes et variables gardent leur nom technique.
+Ce dépôt est **Argos Portal**, le point d'entrée de la suite Argos : il présente les six applications, héberge
+le socle d'interface et les contrats canoniques (`contracts/`), et démarre la pile serveur en un seul assemblage
+Compose. Chaque application a un nom et un code. Les dépôts, images, commandes et variables gardent leur nom technique.
 
 | Nom | Code | Dépôt | Ancien nom |
 |---|---|---|---|
@@ -42,6 +43,7 @@ en une seule pile. Chaque application a un nom et un code. Les dépôts, images,
 | Argos Supervisor | `AS-SUP` | [`Kex-anHarness`](https://github.com/devdownin/Kex-anHarness) | Kex, Kex Agent AI |
 | Argos Architect | `AS-ARC` | [`myarchitect`](https://github.com/devdownin/myarchitect) | MyArchitect, MyArchitec |
 | Argos RAG | `AS-RAG` | [`SpectraLLM`](https://github.com/devdownin/SpectraLLM) | SpectraLLM, Spectra |
+| Argos Pocket | `AS-PKT` | [`kex-pocket`](https://github.com/devdownin/kex-pocket) | Kex Pocket, kex-pocket |
 
 ```mermaid
 flowchart LR

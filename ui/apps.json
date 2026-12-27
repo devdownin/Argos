@@ -57,5 +57,17 @@
       "SpectraLLM",
       "Spectra"
     ]
+  },
+  {
+    "code": "AS-PKT",
+    "name": "Argos Pocket",
+    "token": "ar-id-pocket",
+    "badge": "ar-mark--pkt",
+    "icon": "brand/pocket",
+    "repository": "devdownin/kex-pocket",
+    "formerNames": [
+      "Kex Pocket",
+      "kex-pocket"
+    ]
   }
 ]
