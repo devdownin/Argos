@@ -25,9 +25,9 @@ if [ -z "${SPECTRA_API_KEY:-}" ]; then
 fi
 
 EXISTING=$(curl -fsS -H "X-API-Key: ${SPECTRA_API_KEY}" "${API_URL}/api/sources")
-if printf '%s' "$EXISTING" | grep -q "\"collection\":\"${COLLECTION}\""; then
-  echo "[argos-rag] synchronized source for collection '${COLLECTION}' already exists"
-  SOURCE_ID=$(printf '%s' "$EXISTING" | sed -n "s/.*\"id\":\"\([^\"]*\)\"[^}]*\"collection\":\"${COLLECTION}\".*/\1/p" | head -n 1)
+if printf '%s' "$EXISTING" | grep -q "\"rootPath\":\"${ROOT_PATH}\""; then
+  echo "[argos-rag] synchronized source for root '${ROOT_PATH}' already exists"
+  SOURCE_ID=$(printf '%s' "$EXISTING" | sed -n "s/.*\"id\":\"\([^\"]*\)\"[^}]*\"rootPath\":\"${ROOT_PATH}\".*/\1/p" | head -n 1)
 else
   PAYLOAD=$(cat <<JSON
 {
