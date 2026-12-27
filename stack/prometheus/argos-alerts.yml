@@ -50,3 +50,23 @@ groups:
         annotations:
           summary: "Aucun manifeste ARGOS reçu depuis plus de 24h"
           description: "Le dernier manifeste en vigueur reçu par Argos Supervisor date de plus de 24 heures."
+
+      - alert: ArgosDocumentationStale
+        expr: kex_argos_doc_freshness_components{status="STALE"} > 0
+        for: 15m
+        labels:
+          severity: warning
+          component_id: argos-rag
+        annotations:
+          summary: "Documentation Argos RAG en retard sur le commit déployé (STALE)"
+          description: "{{ $value }} composant(s) ont un DEX/DAT indexé dans Argos RAG sur un commit antérieur au manifeste en vigueur. Relancer `myarchitec rag-export` et synchroniser la source."
+
+      - alert: ArgosDocumentationMissing
+        expr: kex_argos_doc_freshness_components{status="MISSING"} > 0
+        for: 30m
+        labels:
+          severity: info
+          component_id: argos-rag
+        annotations:
+          summary: "Composant supervisé sans DEX indexé dans Argos RAG (MISSING)"
+          description: "{{ $value }} composant(s) supervisé(s) n'ont pas encore de DEX indexé dans Argos RAG."

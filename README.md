@@ -124,13 +124,14 @@ investigations in Argos Supervisor under its own identity. `compose.prometheus.y
 
 `compose.rag.yml` adds [Argos RAG](https://github.com/devdownin/SpectraLLM) (UI on `http://localhost:8088`,
 API & read-only MCP on `http://localhost:8089/mcp`) from published Docker Hub images, mounts Argos
-Architect's `audit_output` volume read-only into Argos RAG, and connects it to Argos Supervisor.
-Set `SPECTRA_API_KEY` in `.env` (requires ~16 GB RAM and ~4.8 GB of local GGUF model downloads on
-first boot). See [docs/rag-sync.md](docs/rag-sync.md) to export Architect deliverables with
-`myarchitec rag-export` and enable event-driven sync on `argos.manifests.published`:
+Architect's `audit_output` and Argos Supervisor's `rag_feedback` volumes read-only into Argos RAG,
+and enables by default event-driven sync on `argos.manifests.published`, operational feedback export
+(`CLOSED` post-mortems & `APPROVED` runbooks), and `STALE`/`MISSING` documentation freshness checks
+(each individually toggleable in `.env`). Set `SPECTRA_API_KEY` in `.env` (requires ~16 GB RAM and
+~4.8 GB of local GGUF model downloads on first boot). See [docs/rag-sync.md](docs/rag-sync.md):
 
 ```bash
-docker compose -f compose.yml -f compose.rag.yml up -d
+docker compose -f compose.yml -f compose.rag.yml -f compose.prometheus.yml up -d
 ```
 
 ## Examples
