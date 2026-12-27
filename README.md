@@ -20,7 +20,7 @@ wrong.
 
 ## How ARGOS closes the loop
 
-ARGOS connects three open-source applications. Each one keeps its own job. The loop below is the
+ARGOS connects four open-source applications. Each one keeps its own job. The loop below is the
 target; [Status](#status) says what runs today.
 
 | Application | Role in ARGOS |
@@ -28,10 +28,11 @@ target; [Status](#status) says what runs today.
 | [Argos Architect](https://github.com/devdownin/myarchitect) | **Design.** Reads the code and `catalog-info.yaml` of each repository, and exports a supervision manifest: identity, Kafka contracts, flows and typed NFRs, with a content hash |
 | [Argos Explorer](https://github.com/devdownin/Kafkaexplorer) | **Observation.** Flink SQL on Kafka topics, metrics, flow tracing and deployment events, served to agents through a read-only MCP server |
 | [Argos Supervisor](https://github.com/devdownin/Kex-anHarness) | **Supervision.** An agent that compares the manifest with what Argos Explorer observes, proposes the monitoring it needs and acts only under a human-governed autonomy policy |
+| [Argos RAG](https://github.com/devdownin/SpectraLLM) | **Knowledge.** 100% local document RAG with cited sources, QLoRA/DPO fine-tuning to GGUF, and a read-only MCP server exposing runbooks and architecture docs to agents |
 
 ## The Argos suite
 
-This repository is **Argos Portal**, the entry point of the Argos suite: it presents the four applications and starts
+This repository is **Argos Portal**, the entry point of the Argos suite: it presents the five applications and starts
 them as one stack. Each application has a name and a code. The repositories, images, commands and variables keep their technical names.
 
 | Name | Code | Repository | Formerly |
@@ -40,12 +41,14 @@ them as one stack. Each application has a name and a code. The repositories, ima
 | Argos Explorer | `AS-EXP` | [`Kafkaexplorer`](https://github.com/devdownin/Kafkaexplorer) | Kafka Explorer, Kafka SQL Explorer |
 | Argos Supervisor | `AS-SUP` | [`Kex-anHarness`](https://github.com/devdownin/Kex-anHarness) | Kex, Kex Agent AI |
 | Argos Architect | `AS-ARC` | [`myarchitect`](https://github.com/devdownin/myarchitect) | MyArchitect, MyArchitec |
+| Argos RAG | `AS-RAG` | [`SpectraLLM`](https://github.com/devdownin/SpectraLLM) | SpectraLLM, Spectra |
 
 ```mermaid
 flowchart LR
     R[Repositories<br/>code + catalog-info.yaml] --> M[Argos Architect<br/>supervision manifest]
     M -- manifest, per commit --> K[Argos Supervisor<br/>conformance]
     E[Argos Explorer<br/>metrics, flows, deployments] -- MCP, read-only --> K
+    G[Argos RAG<br/>cited runbooks &amp; corpus] -- MCP, read-only --> K
     K -- metric reconciliation --> E
     K -- signed evidence --> M
 ```
@@ -113,6 +116,17 @@ is local. Do not expose it as is: see each application's security notes.
 `compose.identity.yml` adds Keycloak and replaces the static tokens between the applications with
 short-lived service tokens (`client_credentials`). `compose.alerts.yml` adds an Alertmanager that opens
 investigations in Argos Supervisor under its own identity. See [docs/identity.md](docs/identity.md).
+
+### Private knowledge base (Argos RAG)
+
+`compose.rag.yml` adds [Argos RAG](https://github.com/devdownin/SpectraLLM) (UI on `http://localhost:8088`,
+API & read-only MCP on `http://localhost:8089/mcp`) from published Docker Hub images and connects it to
+Argos Supervisor. Set `SPECTRA_API_KEY` in `.env` (requires ~16 GB RAM and ~4.8 GB of local GGUF model
+downloads on first boot):
+
+```bash
+docker compose -f compose.yml -f compose.rag.yml up -d
+```
 
 ## Examples
 

@@ -45,5 +45,17 @@
       "MyArchitect",
       "MyArchitec"
     ]
+  },
+  {
+    "code": "AS-RAG",
+    "name": "Argos RAG",
+    "token": "ar-id-rag",
+    "badge": "ar-mark--rag",
+    "icon": "brand/rag",
+    "repository": "devdownin/SpectraLLM",
+    "formerNames": [
+      "SpectraLLM",
+      "Spectra"
+    ]
   }
 ]

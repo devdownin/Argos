@@ -1,0 +1,157 @@
+# ARGOS optional overlay: adds Argos RAG (devdownin/SpectraLLM) from its published Docker Hub
+# images, and wires its read-only MCP server into Argos Supervisor (`kex`).
+#
+# Requirements: ~16 GB RAM and ~4.8 GB of local GGUF model downloads on first boot.
+#
+#   cp .env.example .env    # set SPECTRA_API_KEY (openssl rand -hex 32) in addition to the base tokens
+#   docker compose -f compose.yml -f compose.rag.yml up -d
+#
+# Argos RAG UI    http://localhost:8088
+# Argos RAG API   http://localhost:8089   (/mcp, /swagger-ui.html)
+services:
+  spectra-data-init:
+    image: ${SPECTRA_IMAGE_NAMESPACE:-compagnonsdudev}/spectrallm:${SPECTRA_IMAGE_TAG:-0.22.0}
+    user: root
+    volumes:
+      - spectra_data:/app/data
+    entrypoint: ["sh", "-c", "mkdir -p /app/data/models && chown -R spectra:spectra /app/data"]
+
+  qdrant:
+    image: qdrant/qdrant:${QDRANT_IMAGE_TAG:-v1.20.3}
+    volumes:
+      - spectra_qdrant:/qdrant/storage
+    environment:
+      QDRANT__TELEMETRY_DISABLED: "true"
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/6333 && printf 'GET /readyz HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && grep -q '200 OK' <&3"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+
+  spectra-models:
+    image: ${SPECTRA_IMAGE_NAMESPACE:-compagnonsdudev}/spectrallm:${SPECTRA_IMAGE_TAG:-0.22.0}
+    depends_on:
+      spectra-data-init:
+        condition: service_completed_successfully
+    volumes:
+      - spectra_data:/app/data
+      - ./stack/rag/fetch-models.sh:/opt/rag/fetch-models.sh:ro
+    environment:
+      LLM_EMBED_MODEL_FILE: ${LLM_EMBED_MODEL_FILE:-embed.gguf}
+      SPECTRA_EMBED_MODEL_URL: ${SPECTRA_EMBED_MODEL_URL:-https://huggingface.co/nomic-ai/nomic-embed-text-v1.5-GGUF/resolve/main/nomic-embed-text-v1.5.Q4_K_M.gguf}
+      SPECTRA_EMBED_MODEL_SHA256: ${SPECTRA_EMBED_MODEL_SHA256:-}
+      LLM_CHAT_MODEL_FILE: ${LLM_CHAT_MODEL_FILE:-Qwen2.5-7B-Instruct-Q4_K_M.gguf}
+      SPECTRA_CHAT_MODEL_URL: ${SPECTRA_CHAT_MODEL_URL:-}
+      SPECTRA_CHAT_MODEL_SHA256: ${SPECTRA_CHAT_MODEL_SHA256:-}
+    entrypoint: ["/bin/sh", "/opt/rag/fetch-models.sh"]
+    restart: "no"
+
+  llm-chat:
+    image: ghcr.io/ggml-org/llama.cpp:${LLAMA_CPP_IMAGE_TAG:-server-b12110}
+    depends_on:
+      spectra-data-init:
+        condition: service_completed_successfully
+    volumes:
+      - spectra_data:/app/data:ro
+      - ./stack/rag/llm-chat.sh:/opt/rag/llm-chat.sh:ro
+    environment:
+      LLM_CHAT_MODEL_FILE: ${LLM_CHAT_MODEL_FILE:-Qwen2.5-7B-Instruct-Q4_K_M.gguf}
+      LLM_CHAT_MODEL_NAME: ${LLM_CHAT_MODEL_NAME:-qwen2.5-7b-instruct}
+      LLM_CONTEXT: ${LLM_CONTEXT:-16384}
+      LLM_PARALLEL: ${LLM_PARALLEL:-2}
+      LLM_KV_PER_SLOT: ${LLM_KV_PER_SLOT:-12288}
+      LLM_CHAT_EXTRA_ARGS: ${LLM_CHAT_EXTRA_ARGS:-}
+    entrypoint: ["/bin/sh", "/opt/rag/llm-chat.sh"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8081/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    restart: unless-stopped
+
+  llm-embed:
+    image: ghcr.io/ggml-org/llama.cpp:${LLAMA_CPP_IMAGE_TAG:-server-b12110}
+    depends_on:
+      spectra-data-init:
+        condition: service_completed_successfully
+    volumes:
+      - spectra_data:/app/data:ro
+      - ./stack/rag/llm-embed.sh:/opt/rag/llm-embed.sh:ro
+    environment:
+      LLM_EMBED_MODEL_FILE: ${LLM_EMBED_MODEL_FILE:-embed.gguf}
+      LLM_EMBED_PARALLEL: ${LLM_EMBED_PARALLEL:-4}
+      LLM_EMBED_EXTRA_ARGS: ${LLM_EMBED_EXTRA_ARGS:-}
+    entrypoint: ["/bin/sh", "/opt/rag/llm-embed.sh"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8082/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    restart: unless-stopped
+
+  # Service name kept as `spectra-api`: the frontend image's nginx.conf proxies /api/ to spectra-api:8080.
+  spectra-api:
+    image: ${SPECTRA_IMAGE_NAMESPACE:-compagnonsdudev}/spectrallm:${SPECTRA_IMAGE_TAG:-0.22.0}
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${SPECTRA_API_PORT:-8089}:8080"
+    depends_on:
+      spectra-data-init:
+        condition: service_completed_successfully
+      qdrant:
+        condition: service_healthy
+    environment:
+      JAVA_OPTS: ${SPECTRA_JAVA_OPTS:--Xms256m -Xmx1024m -XX:+UseZGC}
+      SPECTRA_LLM_PROVIDER: llama-cpp
+      SPECTRA_LLM_CHAT_BASE_URL: http://llm-chat:8081
+      SPECTRA_LLM_EMBEDDING_BASE_URL: http://llm-embed:8082
+      SPECTRA_QDRANT_BASE_URL: http://qdrant:6333
+      SPECTRA_LLM_MODEL: ${LLM_CHAT_MODEL_NAME:-qwen2.5-7b-instruct}
+      SPECTRA_LLM_CHAT_FILE: ${LLM_CHAT_MODEL_FILE:-Qwen2.5-7B-Instruct-Q4_K_M.gguf}
+      SPECTRA_LLM_EMBEDDING_MODEL: ${LLM_EMBED_MODEL_NAME:-nomic-embed-text}
+      SPECTRA_LLM_EMBEDDING_FILE: ${LLM_EMBED_MODEL_FILE:-embed.gguf}
+      SPECTRA_MCP_ENABLED: "true"
+      SPECTRA_API_KEY: ${SPECTRA_API_KEY:?set it in .env (openssl rand -hex 32)}
+      SPECTRA_STARTUP_AUTO_INSTALL_MODELS: ${SPECTRA_AUTO_INSTALL_MODELS:-true}
+    volumes:
+      - spectra_data:/app/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health/readiness"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 300s
+    restart: unless-stopped
+
+  spectra-frontend:
+    image: ${SPECTRA_IMAGE_NAMESPACE:-compagnonsdudev}/spectrallm-frontend:${SPECTRA_IMAGE_TAG:-0.22.0}
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${SPECTRA_UI_PORT:-8088}:80"
+    depends_on:
+      spectra-api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  # Wire Argos RAG's read-only MCP server into Argos Supervisor (`kex`).
+  kex:
+    depends_on:
+      spectra-api:
+        condition: service_started
+    environment:
+      SPECTRALLM_URL: http://spectra-api:8080
+      SPECTRA_API_KEY: ${SPECTRA_API_KEY:?set it in .env (openssl rand -hex 32)}
+      SPRING_AI_MCP_CLIENT_STREAMABLEHTTP_CONNECTIONS_SPECTRALLM_URL: http://spectra-api:8080
+      SPRING_AI_MCP_CLIENT_STREAMABLEHTTP_CONNECTIONS_SPECTRALLM_ENDPOINT: /mcp
+
+volumes:
+  spectra_data:
+  spectra_qdrant:

@@ -1,6 +1,6 @@
 # Service identities (A4.1) and alert ingestion (A4.5)
 
-> Part of the [Argos suite](https://devdownin.github.io/Argos/): **Argos Portal** · [Argos Explorer](https://github.com/devdownin/Kafkaexplorer) · [Argos Supervisor](https://github.com/devdownin/Kex-anHarness) · [Argos Architect](https://github.com/devdownin/myarchitect)
+> Part of the [Argos suite](https://devdownin.github.io/Argos/): **Argos Portal** · [Argos Explorer](https://github.com/devdownin/Kafkaexplorer) · [Argos Supervisor](https://github.com/devdownin/Kex-anHarness) · [Argos Architect](https://github.com/devdownin/myarchitect) · [Argos RAG](https://github.com/devdownin/SpectraLLM)
 
 Without the overlays, the three applications trust each other through **static tokens** set in `.env`:
 `EXPLORER_MCP_AUTH_TOKEN` (Argos Supervisor → Argos Explorer), `MYARCHITECT_MCP_AUTH_TOKEN` (Argos Supervisor → Argos Architect). A token

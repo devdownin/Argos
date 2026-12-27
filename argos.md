@@ -6,7 +6,7 @@
 # La suite Argos
 
 **La supervision des systèmes Kafka, de la conception à l'exécution.** Argos est une suite open source de
-quatre applications. Son but : vérifier que ce qui tourne en production est bien ce que l'architecture avait
+cinq applications. Son but : vérifier que ce qui tourne en production est bien ce que l'architecture avait
 prévu, et le dire preuves à l'appui.
 
 [Site](https://devdownin.github.io/Argos/) · [Présentation et démarrage](README.fr.md) · [Concepts](docs/concepts.md)
@@ -65,12 +65,20 @@ Explorer, surveille les processus et explique les anomalies. Il n'agit que dans 
 et garde une trace de chaque décision. Anciennement Kex.
 [Dépôt](https://github.com/devdownin/Kex-anHarness) · [Site](https://devdownin.github.io/Kex-anHarness/)
 
+### Argos RAG (`AS-RAG`)
+
+La connaissance. Cette application locale transforme des documents privés (runbooks, dossiers d'architecture,
+procédures, PDF, wikis) en base documentaire interrogée en RAG hybride avec sources citées, en modèle fine-tuné
+exportable en GGUF, et en serveur MCP en lecture seule pour les agents. Anciennement SpectraLLM.
+[Dépôt](https://github.com/devdownin/SpectraLLM) · [Site](https://devdownin.github.io/SpectraLLM/)
+
 ## Comment elles travaillent ensemble
 
 ```mermaid
 flowchart LR
     A[Argos Architect<br/>conception] -- manifeste de supervision --> S[Argos Supervisor<br/>supervision]
     E[Argos Explorer<br/>observation] -- mesures, en lecture seule --> S
+    R[Argos RAG<br/>connaissance] -- corpus cité, MCP --> S
     S -- métriques approuvées --> E
     S -. constats, à venir .-> A
 ```
