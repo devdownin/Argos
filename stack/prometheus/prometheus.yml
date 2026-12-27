@@ -1,0 +1,31 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
+# If compose.alerts.yml is also active, Prometheus forwards firing Argos rules to Alertmanager.
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - alertmanager:9093
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: argos-supervisor
+    metrics_path: /actuator/prometheus
+    authorization:
+      type: Bearer
+      credentials_file: /tmp/kex-metrics-token
+    static_configs:
+      - targets: ["kex:8081"]
+
+  - job_name: argos-explorer
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["explorer:8080"]
