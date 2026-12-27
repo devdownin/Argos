@@ -116,8 +116,8 @@ services:
       SPECTRA_MCP_ENABLED: "true"
       SPECTRA_API_KEY: ${SPECTRA_API_KEY:?set it in .env (openssl rand -hex 32)}
       SPECTRA_STARTUP_AUTO_INSTALL_MODELS: ${SPECTRA_AUTO_INSTALL_MODELS:-true}
-      # Read Argos Architect deliverables exported to /audit-output/rag/<component_id>/*.md
-      SPECTRA_SOURCES_LOCAL_ROOTS: /app/sources,/audit-output
+      # Read Argos Architect deliverables (/audit-output/rag) and Argos Supervisor feedback (/rag-feedback)
+      SPECTRA_SOURCES_LOCAL_ROOTS: /app/sources,/audit-output,/rag-feedback
       # Event-driven sync on argos.manifests.published (disabled by default, like every Argos step)
       SPECTRA_ARGOS_MANIFEST_SYNC_ENABLED: ${SPECTRA_ARGOS_MANIFEST_SYNC_ENABLED:-false}
       SPECTRA_ARGOS_MANIFEST_SYNC_BOOTSTRAP_SERVERS: kafka:29092
@@ -127,6 +127,7 @@ services:
     volumes:
       - spectra_data:/app/data
       - audit_output:/audit-output:ro
+      - rag_feedback:/rag-feedback:ro
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health/readiness"]
       interval: 20s
@@ -150,7 +151,7 @@ services:
       start_period: 10s
     restart: unless-stopped
 
-  # Wire Argos RAG's read-only MCP server into Argos Supervisor (`kex`).
+  # Wire Argos RAG's read-only MCP server into Argos Supervisor (`kex`), plus optional feedback export.
   kex:
     depends_on:
       spectra-api:
@@ -160,7 +161,13 @@ services:
       SPECTRA_API_KEY: ${SPECTRA_API_KEY:?set it in .env (openssl rand -hex 32)}
       SPRING_AI_MCP_CLIENT_STREAMABLEHTTP_CONNECTIONS_SPECTRALLM_URL: http://spectra-api:8080
       SPRING_AI_MCP_CLIENT_STREAMABLEHTTP_CONNECTIONS_SPECTRALLM_ENDPOINT: /mcp
+      # Operational feedback export (CLOSED postmortems & APPROVED runbooks -> /rag-feedback, off by default)
+      KEX_AGENT_RAG_FEEDBACK_ENABLED: ${KEX_ARGOS_RAG_FEEDBACK_ENABLED:-false}
+      KEX_AGENT_RAG_FEEDBACK_EXPORT_DIR: /app/rag-feedback
+    volumes:
+      - rag_feedback:/app/rag-feedback
 
 volumes:
   spectra_data:
   spectra_qdrant:
+  rag_feedback:
