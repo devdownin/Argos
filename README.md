@@ -115,7 +115,10 @@ is local. Do not expose it as is: see each application's security notes.
 
 `compose.identity.yml` adds Keycloak and replaces the static tokens between the applications with
 short-lived service tokens (`client_credentials`). `compose.alerts.yml` adds an Alertmanager that opens
-investigations in Argos Supervisor under its own identity. See [docs/identity.md](docs/identity.md).
+investigations in Argos Supervisor under its own identity. `compose.prometheus.yml` adds Prometheus
+(scraping `kex_argos_*`, alert rules in `stack/prometheus/argos-alerts.yml`, and read-only
+`data_source: prometheus` ENF compliance checks). See [docs/identity.md](docs/identity.md) and
+[docs/supervision-loop.md](docs/supervision-loop.md).
 
 ### Private knowledge base (Argos RAG)
 

@@ -1,0 +1,55 @@
+# ARGOS optional overlay: adds Prometheus to scrape Argos Supervisor (`kex_argos_*`,
+# `kex_argos_requirements`, `kex_argos_drift_components`, `kex_argos_managed_processes`) and Argos
+# Explorer, evaluates ready-to-use Argos alert rules, and wires Argos Supervisor's read-only
+# `data_source: prometheus` ENF compliance checks.
+#
+#   docker compose -f compose.yml -f compose.prometheus.yml up -d
+#
+# Prometheus UI   http://localhost:9090
+services:
+  prometheus:
+    image: ${PROMETHEUS_IMAGE:-prom/prometheus:v3.2.1}
+    # Prometheus does not expand env vars in prometheus.yml: write the scrape bearer token with 0600
+    # permissions before starting Prometheus (same pattern as compose.alerts.yml).
+    entrypoint:
+      - /bin/sh
+      - -c
+      - >
+        umask 077 &&
+        printf '%s' "$$KEX_PROMETHEUS_SCRAPE_TOKEN" > /tmp/kex-metrics-token &&
+        exec /bin/prometheus
+        --config.file=/etc/prometheus/prometheus.yml
+        --storage.tsdb.path=/prometheus
+        --storage.tsdb.retention.time=${PROMETHEUS_RETENTION:-15d}
+        --web.enable-lifecycle
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${PROMETHEUS_PORT:-9090}:9090"
+    environment:
+      # Uses dedicated KEX_METRICS_API_KEY if set, otherwise KEX_AGENT_API_KEY (ADMIN role in compose.yml).
+      KEX_PROMETHEUS_SCRAPE_TOKEN: ${KEX_METRICS_API_KEY:-${KEX_AGENT_API_KEY:?set it in .env (openssl rand -hex 32)}}
+    volumes:
+      - ./stack/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./stack/prometheus/argos-alerts.yml:/etc/prometheus/rules/argos-alerts.yml:ro
+      - prometheus_data:/prometheus
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9090/-/ready >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
+  kex:
+    depends_on:
+      prometheus:
+        condition: service_started
+    environment:
+      # Read-only Prometheus ENF compliance checks (`data_source: prometheus` in approved manifests).
+      KEX_ARGOS_PROMETHEUS_ENABLED: ${KEX_ARGOS_PROMETHEUS_ENABLED:-true}
+      KEX_ARGOS_PROMETHEUS_URL: http://prometheus:9090
+      KEX_ARGOS_PROMETHEUS_ENVIRONMENT: ${KEX_ARGOS_PROMETHEUS_ENVIRONMENT:-${KEX_ARGOS_SYNC_ENVIRONMENT:-prod}}
+      # Opening investigations automatically on breached Prometheus ENFs stays opt-in (off by default).
+      KEX_ARGOS_PROMETHEUS_ALERT_ENABLED: ${KEX_ARGOS_PROMETHEUS_ALERT_ENABLED:-false}
+
+volumes:
+  prometheus_data:

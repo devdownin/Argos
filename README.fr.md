@@ -116,7 +116,10 @@ est locale. Ne l'exposez pas telle quelle : voir les notes de sécurité de chaq
 
 `compose.identity.yml` ajoute Keycloak et remplace les jetons statiques entre les applications par des
 jetons de service de courte durée (`client_credentials`). `compose.alerts.yml` ajoute un Alertmanager qui
-ouvre des investigations dans Argos Supervisor sous sa propre identité. Voir [docs/identity.md](docs/identity.md).
+ouvre des investigations dans Argos Supervisor sous sa propre identité. `compose.prometheus.yml` ajoute
+Prometheus (collecte `kex_argos_*`, règles d'alerte dans `stack/prometheus/argos-alerts.yml`, et
+contrôle lecture seule des ENF `data_source: prometheus`). Voir [docs/identity.md](docs/identity.md) et
+[docs/supervision-loop.md](docs/supervision-loop.md).
 
 ### Base de connaissances privée (Argos RAG)
 

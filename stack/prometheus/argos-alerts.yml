@@ -1,0 +1,52 @@
+groups:
+  - name: argos-supervision-loop
+    rules:
+      - alert: ArgosSupervisionDrift
+        expr: kex_argos_drift_components{status="DRIFTED"} > 0
+        for: 5m
+        labels:
+          severity: warning
+          component_id: argos-supervisor
+        annotations:
+          summary: "Dérive de configuration détectée dans Argos"
+          description: "{{ $value }} composant(s) présentent une dérive entre la proposition ARGOS vérifiée et l'état réel (Explorer ou processus Supervisor)."
+
+      - alert: ArgosRequirementBreached
+        expr: kex_argos_requirements{status="BREACHED"} > 0
+        for: 2m
+        labels:
+          severity: critical
+          component_id: argos-supervisor
+        annotations:
+          summary: "Exigence non fonctionnelle (ENF) Prometheus en dépassement"
+          description: "{{ $value }} exigence(s) déclarée(s) dans un contrat ARGOS approuvé sont actuellement en état BREACHED."
+
+      - alert: ArgosReconciliationFailed
+        expr: increase(kex_argos_reconciliations_total{outcome="failed"}[15m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+          component_id: argos-supervisor
+        annotations:
+          summary: "Échec de réconciliation d'une proposition ARGOS"
+          description: "Au moins une réconciliation de proposition ARGOS (métriques Explorer ou processus Supervisor) a échoué sur les 15 dernières minutes."
+
+      - alert: ArgosProcessConflict
+        expr: increase(kex_argos_process_reconciliations_total{outcome="conflict"}[15m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+          component_id: argos-supervisor
+        annotations:
+          summary: "Conflit de propriété lors de la réconciliation d'un processus ARGOS"
+          description: "Un processus déclaré dans un manifeste ARGOS entre en conflit avec un processus statique ou saisi manuellement dans Supervisor."
+
+      - alert: ArgosManifestStale
+        expr: kex_argos_manifest_last_received_age_seconds > 86400
+        for: 15m
+        labels:
+          severity: info
+          component_id: argos-supervisor
+        annotations:
+          summary: "Aucun manifeste ARGOS reçu depuis plus de 24h"
+          description: "Le dernier manifeste en vigueur reçu par Argos Supervisor date de plus de 24 heures."

@@ -55,14 +55,22 @@ services:
       KEX_ARGOS_MANIFESTS_REPOSITORY_URL: http://manifests:8080
       KEX_ARGOS_MANIFESTS_EVENTS_ENABLED: "true"
       KEX_ARGOS_KAFKA_BOOTSTRAP: kafka:29092
-      # Application des propositions approuvées à Argos Explorer.
+      # Application des propositions approuvées à Argos Explorer et (en opt-in) aux processus Supervisor.
       KEX_ARGOS_SYNC_ENABLED: "true"
+      KEX_ARGOS_SYNC_PROCESSES: "true"        # pousse les flow_links (topics physiques) vers les processus Supervisor
       KEX_ARGOS_SYNC_ENVIRONMENT: prod        # obligatoire : le démarrage échoue sans
       # Qui représente chaque spec.owner des catalog-info. Sans entrée, seul un ADMIN tranche.
       SPRING_APPLICATION_JSON: '{"kex":{"agent":{"argos":{"proposals":{"owners":{"team-orders":["alice"]}}}}}}'
 ```
 
-Puis `docker compose up -d`. Les images `latest` doivent contenir ces fonctions : si vous fixez des
+Puis `docker compose up -d`. Pour ajouter **Prometheus** (collecte de `kex_argos_*`, règles d'alerte
+prêtes à l'emploi et contrôle des ENF `data_source: prometheus`), ajoutez la surcouche :
+
+```bash
+docker compose -f compose.yml -f compose.prometheus.yml up -d
+```
+
+Les images `latest` doivent contenir ces fonctions : si vous fixez des
 versions dans `.env`, prenez-les assez récentes. Toutes les propriétés sont décrites dans
 [`docs/CONFIGURATION.md`](https://github.com/devdownin/Kex-anHarness/blob/main/docs/CONFIGURATION.md)
 d'Argos Supervisor.
@@ -78,17 +86,26 @@ Avec la clé d'Argos Supervisor (`Authorization: Bearer $KEX_AGENT_API_KEY`, rô
 | Graphe attendu et incompatibilités | `GET /api/agent/supervision/architecture/snapshots/latest` |
 | Propositions | `GET /api/agent/supervision/proposals?state=PROPOSED` |
 | Approuver / refuser (motif obligatoire) | `POST …/proposals/{id}/approve`, `POST …/proposals/{id}/reject` |
-| Voir ce qui serait envoyé à Argos Explorer | `GET …/proposals/{id}/plan` |
+| Voir ce qui serait envoyé (Explorer + processus Supervisor) | `GET …/proposals/{id}/plan` |
 | Appliquer (pas par l'approbateur) | `POST …/proposals/{id}/apply` |
-| Dérive | `GET /api/agent/supervision/sync/drift` |
+| Dérive (Explorer + processus Supervisor) | `GET /api/agent/supervision/sync/drift` |
+| Exigences mesurées dans Prometheus | `GET /api/agent/supervision/requirements` |
 
 Le cycle de réconciliation tourne aussi seul, toutes les cinq minutes. Les mêmes gestes sont dans la
 console d'Argos Supervisor, écran *Décisions & approbations*, panneau « Configuration de la supervision » : il
 n'apparaît que si la réception est allumée, et le bouton d'application que si la réconciliation l'est.
 
-## 5. Mesurer la boucle
+Lorsque `KEX_ARGOS_SYNC_PROCESSES=true`, chaque processus déclaré dans les `flow_links` d'une
+proposition approuvée est réconcilié dans Argos Supervisor avec ses topics physiques résolus pour
+`KEX_ARGOS_SYNC_ENVIRONMENT`, ses consumer groups, sa clé métier et son `componentId`. Un processus
+statique d'`application.yml` ou saisi manuellement sans le même `componentId` n'est **jamais**
+écrasé (la réconciliation passe en `FAILED` avec motif de conflit).
 
-`http://localhost:8081/actuator/prometheus` expose les métriques `kex_argos_*` :
+## 5. Mesurer la boucle dans Prometheus
+
+`http://localhost:8081/actuator/prometheus` (collecté automatiquement par `compose.prometheus.yml`
+sur `http://localhost:9090` avec les règles [`stack/prometheus/argos-alerts.yml`](../stack/prometheus/argos-alerts.yml))
+expose les métriques `kex_argos_*` :
 
 | Métrique | Couvre |
 |---|---|
@@ -99,8 +116,11 @@ n'apparaît que si la réception est allumée, et le bouton d'application que si
 | `kex_argos_reconciliations_total{outcome}` | Réconciliations terminées (`verified`, `failed`) |
 | `kex_argos_reconciliation_duration_seconds{outcome}` | Durée du dernier essai d'application |
 | `kex_argos_proposal_lead_time_seconds` | De l'approbation à la vérification, reprises comprises |
-| `kex_argos_drift_components{status}` | Composants par état de dérive, `UNKNOWN` compris |
+| `kex_argos_process_reconciliations_total{outcome}` | Réconciliations de processus vers Supervisor (`created`, `updated`, `unchanged`, `conflict`) |
+| `kex_argos_managed_processes` | Nombre de processus supervisés gérés par un manifeste ARGOS |
+| `kex_argos_drift_components{status}` | Composants par état de dérive (Explorer + processus Supervisor), `UNKNOWN` compris |
 | `kex_argos_drift_check_age_seconds` | Âge du plus ancien contrôle de dérive (`NaN` sans contrôle) |
+| `kex_argos_requirements{status}` | Exigences `data_source: prometheus` par verdict (`HELD`, `BREACHED`, `INCONCLUSIVE`, `UNSUPPORTED`) |
 
 ## Limites connues
 
@@ -108,5 +128,4 @@ n'apparaît que si la réception est allumée, et le bouton d'application que si
   sont appliquées (`consumer_time_lag`, `latest_record_age`). `transit_latency`, celle de l'exemple,
   est écartée avec sa raison : le modèle d'Argos Explorer correspondant demande du SQL, qu'un manifeste ne
   doit pas produire.
-- Les processus d'une proposition ne sont pas encore poussés vers la supervision des processus d'Argos Supervisor.
 - Ce parcours n'a pas encore été rejoué de bout en bout sur la pile de démarrage.
