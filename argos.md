@@ -32,7 +32,7 @@ fausse.
 
 Les objectifs 1 à 3 sont couverts aujourd'hui, et désactivés par défaut. L'objectif 4 l'est en partie : la dérive
 des métriques est signalée, la conformité continue reste à construire. L'objectif 5 est à venir. Le détail est
-dans [l'état du projet](README.fr.md#état).
+dans [la feuille de route](README.fr.md#feuille-de-route).
 
 ## Les applications
 
