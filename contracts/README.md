@@ -10,6 +10,7 @@ UI-specific contracts (`whoami`, `error`, `preferences`) live in [`../ui/contrac
 | [`manifest-hash-vectors.json`](manifest-hash-vectors.json) | `Argos Architect` (Python) ↔ `Argos Supervisor` (Java) | Golden test vectors proving bit-for-bit parity of `SHA-256(JCS RFC 8785)` content hashing. |
 | [`prometheus-vocabulary.json`](prometheus-vocabulary.json) | `Argos Architect` ↔ `Argos Supervisor` | Closed vocabulary of supported Prometheus NFR metrics, units and aggregations. |
 | [`argos-rag-doc-v1.schema.json`](argos-rag-doc-v1.schema.json) | `Argos Architect` & `Argos Supervisor` → `Argos RAG` | Frontmatter metadata schema for indexed architecture docs, post-mortems and runbooks. |
+| [`rejection-feedback-v1.schema.json`](rejection-feedback-v1.schema.json) | `Argos Pocket` & `Argos Supervisor` → `Argos Architect` & `Argos RAG` | Closed taxonomy and summary contract for structured operator rejection signals (NFR recalibration and DPO). |
 
 ## Verification
 
