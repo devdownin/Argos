@@ -67,7 +67,7 @@ class Styles(unittest.TestCase):
     def test_loading_the_stylesheet_does_not_touch_an_existing_page(self):
         css = re.sub(r"/\*.*?\*/", "", (UI / "src/components.css").read_text(encoding="utf-8"), flags=re.S)
         for selectors in re.findall(r"([^{}@]+)\{", re.sub(r"@keyframes [^{]+\{(?:[^{}]*\{[^{}]*\})*\}", "", css)):
-            if selectors.strip().startswith(("media", "(")):
+            if selectors.strip().startswith(("media", "supports", "starting-style", "(")):
                 continue
             for selector in selectors.split(","):
                 self.assertIn(".ar", selector, f"{selector!r} is not scoped to ar-* classes")
@@ -161,6 +161,8 @@ class Contracts(unittest.TestCase):
         self.assertTrue(self.validator("whoami").is_valid({**signed_in, "sessionExpiresAt": "2026-12-26T18:00:00Z", "added": 1}))
         self.assertFalse(self.validator("error").is_valid({**load("contracts/examples/error.json"), "reference": "EXP-7F3K9Q"}))
         self.assertFalse(self.validator("preferences").is_valid({"argos_theme": "blue"}))
+        self.assertFalse(self.validator("preferences").is_valid({"argos_theme": "system", "argos_lang": "de"}))
+        self.assertTrue(self.validator("preferences").is_valid({"argos_theme": "system", "argos_lang": "fr"}))
 
 
 class Copy(unittest.TestCase):

@@ -1,10 +1,11 @@
 <!doctype html>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- Reference shell: top bar, side navigation, page header. Adapt it to your stack; the result is what counts. -->
+<!-- Reference shell: top bar with suite switcher, mobile drawer, side navigation, page header. Adapt it to your stack; the result is what counts. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Projects · Argos Architect</title>
 <link rel="icon" type="image/svg+xml" href="../dist/brand/architect.svg">
 <link rel="apple-touch-icon" href="../dist/brand/architect-180.png">
@@ -22,13 +23,49 @@
 <body class="ar">
 <a class="skip" href="#content">Skip to content</a>
 <header class="ar-topbar">
+  <button type="button" class="ar-btn ar-btn--icon ar-btn--ghost ar-drawer-trigger" data-ar-drawer="nav-drawer" aria-controls="nav-drawer" aria-expanded="false" aria-label="Menu">
+    <svg class="ar-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
   <span class="ar-app"><span class="ar-appicon ar-appicon--arc" aria-hidden="true"></span>Argos Architect</span>
+  <div class="ar-switcher">
+    <button type="button" class="ar-btn ar-btn--compact ar-btn--secondary" data-ar-switcher popovertarget="suite-switcher" aria-controls="suite-switcher" aria-expanded="false" aria-label="Argos applications">
+      Suite <span aria-hidden="true">▾</span>
+    </button>
+    <nav id="suite-switcher" class="ar-switcher-panel" popover="auto" aria-label="Argos applications">
+      <div class="ar-switcher-head">Argos applications</div>
+      <ul class="ar-switcher-list">
+        <li><a class="ar-switcher-item" href="#portal"><span class="ar-appicon ar-appicon--ptl" aria-hidden="true"></span><span class="ar-switcher-meta"><span>Argos Portal</span><small>Suite hub &amp; stack</small></span><span class="ar-mark ar-mark--ptl">PTL</span></a></li>
+        <li><a class="ar-switcher-item" href="#projects" aria-current="page"><span class="ar-appicon ar-appicon--arc" aria-hidden="true"></span><span class="ar-switcher-meta"><span>Argos Architect</span><small>Current application</small></span><span class="ar-mark ar-mark--arc">ARC</span></a></li>
+        <li><a class="ar-switcher-item" href="#explorer"><span class="ar-appicon ar-appicon--exp" aria-hidden="true"></span><span class="ar-switcher-meta"><span>Argos Explorer</span><small>Kafka &amp; Flink SQL</small></span><span class="ar-mark ar-mark--exp">EXP</span></a></li>
+        <li><a class="ar-switcher-item" href="#supervisor"><span class="ar-appicon ar-appicon--sup" aria-hidden="true"></span><span class="ar-switcher-meta"><span>Argos Supervisor</span><small>Governed supervision</small></span><span class="ar-mark ar-mark--sup">SUP</span></a></li>
+        <li><a class="ar-switcher-item" href="#rag"><span class="ar-appicon ar-appicon--rag" aria-hidden="true"></span><span class="ar-switcher-meta"><span>Argos RAG</span><small>Local knowledge &amp; models</small></span><span class="ar-mark ar-mark--rag">RAG</span></a></li>
+        <li><a class="ar-switcher-item" href="#pocket"><span class="ar-appicon ar-appicon--pkt" aria-hidden="true"></span><span class="ar-switcher-meta"><span>Argos Pocket</span><small>Mobile SRE cockpit</small></span><span class="ar-mark ar-mark--pkt">PKT</span></a></li>
+      </ul>
+    </nav>
+  </div>
   <span class="ar-grow"></span>
+  <label class="ar-label" for="lang">Language</label>
+  <select id="lang" class="ar-input" style="width:auto">
+    <option value="en">EN</option><option value="fr">FR</option>
+  </select>
   <label class="ar-label" for="theme">Theme</label>
   <select id="theme" class="ar-input" style="width:auto">
     <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
   </select>
 </header>
+<dialog class="ar-drawer" id="nav-drawer" aria-label="Main navigation">
+  <div class="ar-drawer-panel">
+    <div class="ar-drawer-head">
+      <span class="ar-app"><span class="ar-appicon ar-appicon--arc" aria-hidden="true"></span>Argos Architect</span>
+      <form method="dialog"><button type="submit" class="ar-close" aria-label="Close menu" autofocus>×</button></form>
+    </div>
+    <nav class="ar-nav" aria-label="Main navigation">
+      <h3>Explore</h3>
+      <a href="#projects" aria-current="page">Projects</a>
+      <a href="#reports">Reports</a>
+    </nav>
+  </div>
+</dialog>
 <div class="layout">
   <nav class="ar-nav" aria-label="Main navigation">
     <h3>Explore</h3>
@@ -56,10 +93,14 @@
     <button class="ar-btn ar-btn--primary" value="add">Add project</button>
   </form>
 </dialog>
+<script src="../dist/switcher.js" defer></script>
 <script>
   const theme = document.querySelector('#theme');
   theme.value = window.argosTheme.get();
   theme.addEventListener('change', () => window.argosTheme.set(theme.value));
+  const lang = document.querySelector('#lang');
+  lang.value = window.argosLang.get();
+  lang.addEventListener('change', () => window.argosLang.set(lang.value));
   document.querySelector('#new').addEventListener('click', () => document.querySelector('#dialog').showModal());
 </script>
 </body>

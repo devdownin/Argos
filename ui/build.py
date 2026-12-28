@@ -21,7 +21,7 @@ def render() -> str:
     version = (UI / "VERSION").read_text(encoding="utf-8").strip()
     fixed = [f"--{n}:{t['value']}" for group in ("spacing", "radius", "shadow", "size") for n, t in tokens[group].items()]
     colors = {
-        theme: ";".join([f"color-scheme:{theme}", *(f"--{n}:{t[theme]}" for n, t in tokens["color"].items())])
+        theme: ";".join(f"--{n}:{t[theme]}" for n, t in tokens["color"].items())
         for theme in ("light", "dark")
     }
     faces = "\n".join(
@@ -35,9 +35,10 @@ def render() -> str:
         f"{faces}\n"
         f":root{{{';'.join(fixed)}}}\n"
         # Without data-theme, or with data-theme="system", the system decides.
-        f":root{{{colors['light']}}}\n"
-        f"@media (prefers-color-scheme:dark){{:root:not([data-theme=light]){{{colors['dark']}}}}}\n"
-        f":root[data-theme=dark]{{{colors['dark']}}}\n"
+        f":root{{color-scheme:light dark;{colors['light']}}}\n"
+        f":root[data-theme=light]{{color-scheme:light;{colors['light']}}}\n"
+        f"@media (prefers-color-scheme:dark){{:root:not([data-theme=light]){{color-scheme:dark;{colors['dark']}}}}}\n"
+        f":root[data-theme=dark]{{color-scheme:dark;{colors['dark']}}}\n"
         + (UI / "src" / "components.css").read_text(encoding="utf-8").split("\n", 1)[1]
     )
 
