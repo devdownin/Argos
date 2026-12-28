@@ -90,7 +90,7 @@ Next: continuous conformance, findings graded L0 to L4, and signed evidence sent
 
 ## Quick start
 
-Requirements: Docker with Compose, and a model key for the agent (OpenRouter, Anthropic, OpenAI, Google Gemini or Mistral AI).
+Requirements: Docker with Compose, and a model key for the agent (OpenRouter, Anthropic, OpenAI, Google Gemini or Mistral AI — see [docs/llm-providers.md](docs/llm-providers.md) for copy-paste `.env` setups and verification steps).
 
 ```bash
 git clone https://github.com/devdownin/Argos.git && cd Argos
