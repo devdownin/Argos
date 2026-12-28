@@ -142,3 +142,17 @@ Pour rafraîchir un composant `STALE` :
 myarchitec rag-export /audit-output --source /target
 SPECTRA_API_KEY=<votre-clé> ./stack/rag/register-architect-source.sh --sync
 ```
+
+## 7. Passerelle OpenAI gouvernée (`/v1`), mode air-gap et cumul avec `compose.identity.yml`
+
+- **Cumul `compose.identity.yml` + `compose.rag.yml`** : `compose.rag.yml` déclare l'authentification
+  MCP d'Argos RAG sous la carte nommée `KEX_MCP_TOKENS_SPECTRALLM_*` (`X-API-Key`), qui fusionne
+  sans collision avec les entrées OIDC `KEX_MCP_TOKENS_EXPLORER_*` et `KEX_MCP_TOKENS_MYARCHITEC_*`.
+- **Passerelle OpenAI gouvernée (`/v1`)** : `spectra-api` expose `GET /v1/models` et
+  `POST /v1/chat/completions` (bloquant et SSE `stream: true`) protégés par `SPECTRA_API_KEY`
+  (`X-API-Key` ou `Authorization: Bearer`), soumis au seau de débit `QUERY` et mesurés dans
+  Prometheus. Argos Supervisor peut ainsi router des tâches locales vers le modèle GGUF fine-tuné
+  d'Argos RAG sans exposer `llama-server`.
+- **Mode air-gap** : le frontal Nginx d'Argos RAG relaie désormais `/mcp` (sans tampon) et `/v1/`
+  en plus de `/api/` et `/api/sse/`.
+

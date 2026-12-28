@@ -1,0 +1,38 @@
+name: Stack & Contracts
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "compose*.yml"
+      - "contracts/**"
+      - "examples/**"
+      - "stack/**"
+      - "scripts/validate-stack.py"
+      - ".github/workflows/stack.yml"
+  pull_request:
+    paths:
+      - "compose*.yml"
+      - "contracts/**"
+      - "examples/**"
+      - "stack/**"
+      - "scripts/validate-stack.py"
+      - ".github/workflows/stack.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        with:
+          persist-credentials: false
+      - name: Install validation dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet jsonschema==4.25.1 pyyaml
+      - name: Validate Compose overlays, contracts, alert rules and scripts
+        run: '"$RUNNER_TEMP/venv/bin/python" scripts/validate-stack.py'

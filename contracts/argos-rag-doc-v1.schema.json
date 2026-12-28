@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://devdownin.github.io/Argos/contracts/argos-rag-doc-v1.schema.json",
+  "title": "Argos RAG document frontmatter (argos-rag-doc/v1)",
+  "description": "YAML frontmatter contract produced by Argos Architect (rag-export) and Argos Supervisor (RagFeedbackExporter), and parsed by Argos RAG (ArgosFrontmatterParser).",
+  "type": "object",
+  "required": [
+    "argos_schema",
+    "argos_component_id",
+    "argos_doc_type"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "argos_schema": {
+      "const": "argos-rag-doc/v1"
+    },
+    "argos_component_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^(_unscoped|[a-z0-9][a-z0-9._-]*)$"
+    },
+    "argos_system": {
+      "type": "string",
+      "maxLength": 256
+    },
+    "argos_owner": {
+      "type": "string",
+      "maxLength": 256
+    },
+    "argos_doc_type": {
+      "type": "string",
+      "enum": [
+        "DEX",
+        "DAT",
+        "DAA",
+        "SPEC",
+        "ADR",
+        "DOSSIER",
+        "KAFKA_FLOW",
+        "PR_IMPACT",
+        "REMEDIATION",
+        "AUDIT",
+        "POSTMORTEM",
+        "RUNBOOK"
+      ]
+    },
+    "argos_commit_sha": {
+      "type": "string",
+      "maxLength": 256
+    },
+    "argos_generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 256
+    },
+    "argos_source_file": {
+      "type": "string",
+      "maxLength": 256
+    }
+  }
+}
