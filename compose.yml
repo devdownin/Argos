@@ -55,6 +55,14 @@ services:
       # Loopback stack only: behind a real network, terminate TLS and drop this line.
       EXPLORER_MCP_REQUIRETLS: "false"
       EXPLORER_MCP_DEPLOYMENTS_TOPIC: ${EXPLORER_MCP_DEPLOYMENTS_TOPIC:-ops.deployments}
+      # LLM for Process Mining & SQL Assistant (OPENROUTER | ANTHROPIC | OPENAI | GEMINI | MISTRAL | LLAMA_CPP | SPECTRA)
+      CLAUDE_PROVIDER: ${CLAUDE_PROVIDER:-OPENROUTER}
+      CLAUDE_BASE_URL: ${CLAUDE_BASE_URL:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      MISTRAL_API_KEY: ${MISTRAL_API_KEY:-}
     restart: unless-stopped
 
   # Reads the design: architecture, Kafka contracts and identity from the repository mounted on /target.
@@ -91,10 +99,21 @@ services:
       myarchitect:
         condition: service_healthy
     environment:
-      KEX_AGENT_LLM_PROVIDER: ${KEX_AGENT_LLM_PROVIDER:-openai}
+      # Hosted providers: openrouter (default), anthropic, openai (direct), gemini (direct), mistral (direct).
+      KEX_AGENT_LLM_PROVIDER: ${KEX_AGENT_LLM_PROVIDER:-openrouter}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-opus-5}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       OPENROUTER_MODEL: ${OPENROUTER_MODEL:-openai/gpt-oss-120b:free}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+      GEMINI_BASE_URL: ${GEMINI_BASE_URL:-}
+      MISTRAL_API_KEY: ${MISTRAL_API_KEY:-}
+      MISTRAL_MODEL: ${MISTRAL_MODEL:-}
+      MISTRAL_BASE_URL: ${MISTRAL_BASE_URL:-}
       KEX_AGENT_API_KEY: ${KEX_AGENT_API_KEY:?set it in .env (openssl rand -hex 32)}
       KAFKA_EXPLORER_URL: http://explorer:8080
       EXPLORER_MCP_AUTH_TOKEN: ${EXPLORER_MCP_AUTH_TOKEN}

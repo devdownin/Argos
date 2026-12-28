@@ -32,6 +32,9 @@ DUMMY_ENV = {
     "ARGOS_MANIFESTS_TOKEN": "ci-manifests-token",
     "OPENROUTER_API_KEY": "ci-openrouter-key",
     "ANTHROPIC_API_KEY": "",
+    "OPENAI_API_KEY": "",
+    "GEMINI_API_KEY": "",
+    "MISTRAL_API_KEY": "",
     "KEYCLOAK_ADMIN_PASSWORD": "ci-keycloak-admin-password",
     "KEX_OIDC_CLIENT_SECRET": "ci-kex-oidc-secret",
     "ALERTMANAGER_OIDC_CLIENT_SECRET": "ci-am-oidc-secret",
@@ -130,10 +133,14 @@ def validate_compose() -> None:
     assert res.returncode == 0, res.stderr
     rendered = yaml.safe_load(res.stdout)
     kex_env = rendered["services"]["kex"]["environment"]
+    explorer_env = rendered["services"]["explorer"]["environment"]
     assert kex_env.get("KEX_MCP_TOKENS_EXPLORER_URLPREFIX") == "http://explorer:8080"
     assert kex_env.get("KEX_MCP_TOKENS_MYARCHITEC_URLPREFIX") == "http://myarchitect:8090"
     assert kex_env.get("KEX_MCP_TOKENS_SPECTRALLM_HEADER") == "X-API-Key"
     assert kex_env.get("KEX_MCP_TOKENS_SPECTRALLM_TOKEN") == "ci-spectra-api-key"
+    for key in ("OPENROUTER_API_KEY", "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY", "MISTRAL_API_KEY"):
+        assert key in kex_env, f"missing {key} in kex environment"
+        assert key in explorer_env, f"missing {key} in explorer environment"
     print(f"OK: {len(COMPOSE_COMBINATIONS)} Docker Compose overlay combinations validated")
 
 

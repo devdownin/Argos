@@ -91,7 +91,7 @@ Argos Architect.
 
 ## Démarrage rapide
 
-Prérequis : Docker avec Compose, et une clé de modèle pour l'agent (OpenRouter ou Anthropic).
+Prérequis : Docker avec Compose, et une clé de modèle pour l'agent (OpenRouter, Anthropic, OpenAI, Google Gemini ou Mistral AI).
 
 ```bash
 git clone https://github.com/devdownin/Argos.git && cd Argos
