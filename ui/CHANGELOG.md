@@ -3,6 +3,13 @@
 A fix is a patch version, an addition a minor one. Removing or renaming a token, a class, a message
 key or a contract field is a major version, announced one minor version earlier.
 
+## 1.1.0
+
+- Accessible mobile navigation drawer (`dialog.ar-drawer`, `.ar-drawer-panel`, `.ar-drawer-trigger`) in `src/components.css` and `templates/shell.html`.
+- Suite application switcher popover (`.ar-switcher`, `.ar-switcher-panel`, `.ar-switcher-item`) using native Popover API + CSS Anchor Positioning with JS fallback (`dist/switcher.js`).
+- Shared host language cookie `argos_lang` (`en` / `fr`) alongside `argos_theme`, `<meta name="color-scheme">` sync in `dist/theme.js`, `color-scheme: light dark` default in `build.py`, and updated `contracts/preferences.schema.json`.
+- Shared messages for menu and suite switcher (`common.menu`, `common.close_menu`, `suite.switcher`, `suite.current`).
+
 ## 1.0.0 (unreleased)
 
 - Tokens for the light and dark themes, components, icons and fonts.

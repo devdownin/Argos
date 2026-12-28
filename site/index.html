@@ -3,27 +3,62 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>ARGOS — design-to-runtime supervision for Kafka systems</title>
   <meta name="description" content="ARGOS checks that what runs in production matches what the architecture intended, with verifiable evidence. Argos Portal, Argos Architect, Argos Explorer, Argos Supervisor, Argos RAG and Argos Pocket, in one suite.">
   <link rel="icon" type="image/svg+xml" href="brand/portal.svg">
   <link rel="alternate icon" type="image/png" href="brand/portal-32.png">
   <link rel="apple-touch-icon" href="brand/portal-180.png">
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <nav>
+  <a class="skip" href="#main-content">Skip to content</a>
+  <nav class="topbar" aria-label="Main navigation">
     <div class="wrap">
-      <a class="brand" href="#"><img src="brand/argos-logo-dark.svg" alt="ARGOS" width="150" height="40"></a>
+      <button type="button" class="menu-btn" data-ar-drawer="portal-drawer" aria-controls="portal-drawer" aria-expanded="false" aria-label="Menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <a class="brand" href="#">
+        <img class="brand-light" src="brand/argos-logo.svg" alt="ARGOS" width="150" height="40">
+        <img class="brand-dark" src="brand/argos-logo-dark.svg" alt="ARGOS" width="150" height="40">
+      </a>
       <span class="links">
         <a href="#loop">The loop</a>
         <a href="#apps">Applications</a>
         <a href="#status">Status</a>
         <a href="#docs">Docs</a>
+        <label class="theme-control" for="portal-theme">
+          <span class="sr-label">Theme</span>
+          <select id="portal-theme" class="theme-select" aria-label="Theme">
+            <option value="system">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
         <a class="cta" href="#quickstart">Quick start</a>
       </span>
     </div>
   </nav>
 
+  <dialog class="portal-drawer" id="portal-drawer" aria-label="Main navigation">
+    <div class="portal-drawer-panel ar-drawer-panel">
+      <div class="portal-drawer-head">
+        <img class="brand-light" src="brand/argos-logo.svg" alt="ARGOS" width="120" height="32">
+        <img class="brand-dark" src="brand/argos-logo-dark.svg" alt="ARGOS" width="120" height="32">
+        <form method="dialog"><button type="submit" class="drawer-close" aria-label="Close menu" autofocus>×</button></form>
+      </div>
+      <nav class="portal-drawer-nav" aria-label="Mobile navigation">
+        <a href="#loop">The loop</a>
+        <a href="#apps">Applications</a>
+        <a href="#status">Status</a>
+        <a href="#docs">Docs</a>
+        <a href="#quickstart">Quick start</a>
+      </nav>
+    </div>
+  </dialog>
+
+  <main id="main-content">
   <header class="hero">
     <div class="wrap">
       <span class="eyebrow">Open source · Kafka · MCP · human-governed</span>
@@ -73,7 +108,8 @@
       <p>Six applications, one job each. Argos Portal, this site and its repository, presents them, hosts their shared contracts and starts the server stack as one Compose assembly.</p>
       <div class="grid">
         <div class="card">
-          <img class="app-icon" src="brand/architect-dark.svg" alt="" width="48" height="48">
+          <img class="app-icon brand-light" src="brand/architect.svg" alt="" width="48" height="48">
+          <img class="app-icon brand-dark" src="brand/architect-dark.svg" alt="" width="48" height="48">
           <div class="role">Design · AS-ARC</div>
           <h3><a href="https://devdownin.github.io/myarchitect/">Argos Architect</a></h3>
           <p>Reads code, <code>catalog-info.yaml</code> and <code>argos-supervision.yaml</code>. Exports and publishes
@@ -81,28 +117,32 @@
             many repositories.</p>
         </div>
         <div class="card">
-          <img class="app-icon" src="brand/explorer-dark.svg" alt="" width="48" height="48">
+          <img class="app-icon brand-light" src="brand/explorer.svg" alt="" width="48" height="48">
+          <img class="app-icon brand-dark" src="brand/explorer-dark.svg" alt="" width="48" height="48">
           <div class="role">Observation · AS-EXP</div>
           <h3><a href="https://devdownin.github.io/Kafkaexplorer/">Argos Explorer</a></h3>
           <p>Flink SQL on Kafka topics, metrics, flow tracing and deployment events, served through a read-only
             MCP server. Holds the managed metrics through an idempotent reconciliation endpoint.</p>
         </div>
         <div class="card">
-          <img class="app-icon" src="brand/supervisor-dark.svg" alt="" width="48" height="48">
+          <img class="app-icon brand-light" src="brand/supervisor.svg" alt="" width="48" height="48">
+          <img class="app-icon brand-dark" src="brand/supervisor-dark.svg" alt="" width="48" height="48">
           <div class="role">Supervision · AS-SUP</div>
           <h3><a href="https://devdownin.github.io/Kex-anHarness/">Argos Supervisor</a></h3>
           <p>A governed agent. Receives manifests, reconciles the expected architecture, turns each manifest into a
             proposal, applies approved ones to Argos Explorer and reports drift.</p>
         </div>
         <div class="card">
-          <img class="app-icon" src="brand/rag-dark.svg" alt="" width="48" height="48">
+          <img class="app-icon brand-light" src="brand/rag.svg" alt="" width="48" height="48">
+          <img class="app-icon brand-dark" src="brand/rag-dark.svg" alt="" width="48" height="48">
           <div class="role">Knowledge · AS-RAG</div>
           <h3><a href="https://devdownin.github.io/SpectraLLM/">Argos RAG</a></h3>
           <p>100% local document RAG with cited sources, QLoRA/DPO fine-tuning to GGUF, governed OpenAI gateway
             (<code>/v1</code>) and a read-only MCP server exposing runbooks and architecture dossiers to Argos Supervisor.</p>
         </div>
         <div class="card">
-          <img class="app-icon" src="brand/pocket-dark.svg" alt="" width="48" height="48">
+          <img class="app-icon brand-light" src="brand/pocket.svg" alt="" width="48" height="48">
+          <img class="app-icon brand-dark" src="brand/pocket-dark.svg" alt="" width="48" height="48">
           <div class="role">Mobile SRE · AS-PKT</div>
           <h3><a href="https://devdownin.github.io/kex-pocket/">Argos Pocket</a></h3>
           <p>Native Android 15+ SRE cockpit connected to Argos Supervisor over REST and A2A v1.0 for incidents,
@@ -185,11 +225,24 @@ docker compose up -d</code></pre>
     </div>
   </section>
 
+  </main>
+
   <footer>
     <div class="wrap">
       <span>ARGOS · GPL-3.0 · each application keeps its own license</span>
       <span><a href="https://github.com/devdownin/Argos">GitHub</a> · <a href="https://github.com/devdownin/Argos/blob/main/README.fr.md">Français</a></span>
     </div>
   </footer>
+  <script src="switcher.js" defer></script>
+  <script>
+    (function () {
+      var select = document.getElementById('portal-theme');
+      if (!select || !window.argosTheme) return;
+      select.value = window.argosTheme.get();
+      select.addEventListener('change', function () {
+        window.argosTheme.set(select.value);
+      });
+    })();
+  </script>
 </body>
 </html>
