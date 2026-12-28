@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://argos.devdownin.github.io/contracts/rejection-feedback-v1.schema.json",
+  "title": "Argos Operator Rejection Feedback (v1)",
+  "description": "Closed taxonomy of structured operator rejection signals produced by Argos Pocket / Supervisor and consumed by Architect (NFR recalibration) and RAG (DPO negative examples).",
+  "type": "object",
+  "required": [
+    "schema",
+    "totalRejections",
+    "byCategory",
+    "byCapability",
+    "recalibrationCandidates"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "argos-rejection-feedback/v1"
+    },
+    "totalRejections": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "byCategory": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "propertyNames": {
+        "$ref": "#/$defs/RejectionCategory"
+      }
+    },
+    "byCapability": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "recalibrationCandidates": {
+      "type": "array",
+      "description": "Processes or capabilities flagged with THRESHOLD_MISCALIBRATED rejections, ready for NFR review in Argos Architect.",
+      "items": {
+        "type": "object",
+        "required": ["processId", "capability", "count"],
+        "additionalProperties": false,
+        "properties": {
+          "processId": {
+            "type": ["string", "null"]
+          },
+          "capability": {
+            "type": ["string", "null"]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "lastReason": {
+            "type": ["string", "null"]
+          },
+          "lastAt": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "RejectionCategory": {
+      "type": "string",
+      "enum": [
+        "FALSE_POSITIVE",
+        "THRESHOLD_MISCALIBRATED",
+        "PLANNED_MAINTENANCE",
+        "WRONG_ROOT_CAUSE",
+        "OTHER"
+      ]
+    }
+  }
+}

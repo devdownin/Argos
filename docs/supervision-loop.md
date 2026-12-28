@@ -90,6 +90,8 @@ Avec la clé d'Argos Supervisor (`Authorization: Bearer $KEX_AGENT_API_KEY`, rô
 | Appliquer (pas par l'approbateur) | `POST …/proposals/{id}/apply` |
 | Dérive (Explorer + processus Supervisor) | `GET /api/agent/supervision/sync/drift` |
 | Fraîcheur documentaire Argos RAG (`FRESH`/`STALE`/`MISSING`) | `GET /api/agent/supervision/sync/doc-freshness` |
+| Dépassements prédits par Argos Explorer & pré-investigation proactive | `GET /api/agent/forecasts/breaches`, `POST /api/agent/forecasts/breaches/pre-investigate` |
+| Synthèse des motifs structurés de rejet (recalibrage ENF / DPO) | `GET /api/agent/supervision/feedback/summary` |
 | Exigences mesurées dans Prometheus | `GET /api/agent/supervision/requirements` |
 
 Le cycle de réconciliation tourne aussi seul, toutes les cinq minutes. Les mêmes gestes sont dans la

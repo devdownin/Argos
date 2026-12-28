@@ -69,6 +69,25 @@ def validate_contracts() -> None:
             "argos_commit_sha": "3f2a9c1",
         }
     )
+
+    feedback_schema = json.loads((contracts / "rejection-feedback-v1.schema.json").read_text(encoding="utf-8"))
+    Draft202012Validator(feedback_schema).validate(
+        {
+            "schema": "argos-rejection-feedback/v1",
+            "totalRejections": 2,
+            "byCategory": {"THRESHOLD_MISCALIBRATED": 1, "FALSE_POSITIVE": 1},
+            "byCapability": {"RESTART_CONSUMER": 2},
+            "recalibrationCandidates": [
+                {
+                    "processId": "orders-pipeline",
+                    "capability": "RESTART_CONSUMER",
+                    "count": 1,
+                    "lastReason": "Seuil de lag trop bas pendant la fenêtre batch",
+                    "lastAt": "2026-12-27T21:00:00Z",
+                }
+            ],
+        }
+    )
     print("OK: contracts validated")
 
 
