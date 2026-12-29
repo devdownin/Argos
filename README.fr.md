@@ -38,6 +38,10 @@ Sa promesse centrale est directe : **vérifier que ce qui tourne en production c
 
 ---
 
+> Ce dépôt est le seul endroit où la suite est présentée dans son ensemble. Le README de chaque application présente son propre produit, et chacune fonctionne sans les autres.
+
+---
+
 ## Le défi
 
 Les environnements distribués modernes — microservices, applications Java et .NET, Kubernetes, cloud hybride et flux événementiels Kafka — souffrent d'une rupture structurelle :
@@ -198,7 +202,7 @@ ARGOS Portal héberge les marques officielles et jetons UI partagés dans [`ui/d
 
 ```bash
 git clone https://github.com/devdownin/Argos.git && cd Argos
-cp .env.example .env        # renseigner EXPLORER_MCP_AUTH_TOKEN, KEX_AGENT_API_KEY et la clé LLM
+cp .env.example .env        # renseigner EXPLORER_MCP_AUTH_TOKEN, MYARCHITECT_MCP_AUTH_TOKEN, KEX_AGENT_API_KEY et la clé LLM
 docker compose up -d
 ```
 
@@ -320,5 +324,5 @@ Les contributions sur les surcouches Compose, les contrats canoniques, le socle 
 
 ## Licence & statut du projet
 
-- **Statut :** Développement open source actif. Les surcouches Compose, contrats canoniques, socle UI (`ui/` v1.0.0) et briques de la boucle de supervision sont implémentés et vérifiés en CI ; la conformité continue L0–L4 et le retour de preuves signées sont planifiés.
+- **Statut :** Développement open source actif. Les surcouches Compose, contrats canoniques, socle UI (`ui/` v1.1.0) et briques de la boucle de supervision sont implémentés et vérifiés en CI ; la conformité continue L0–L4 et le retour de preuves signées sont planifiés.
 - **Licence :** [GNU General Public License v3.0](LICENSE) (`GPL-3.0`), [`ui/`](ui/README.md) compris. Chaque application de la suite conserve sa propre licence (GPL-3.0 ou AGPL-3.0).

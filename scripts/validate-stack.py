@@ -157,6 +157,8 @@ def validate_compose() -> None:
     assert kex_env.get("KEX_MCP_TOKENS_MYARCHITEC_URLPREFIX") == "http://myarchitect:8090"
     assert kex_env.get("KEX_MCP_TOKENS_SPECTRALLM_HEADER") == "X-API-Key"
     assert kex_env.get("KEX_MCP_TOKENS_SPECTRALLM_TOKEN") == "ci-spectra-api-key"
+    # Argos Architect refuses the relay's static token under OIDC: the overlay must drop the link.
+    assert kex_env.get("KEX_UI_A2UI_AUDIT_REPORTS_UPSTREAM_URL") == ""
     for key in ("OPENROUTER_API_KEY", "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY", "MISTRAL_API_KEY"):
         assert key in kex_env, f"missing {key} in kex environment"
         assert key in explorer_env, f"missing {key} in explorer environment"

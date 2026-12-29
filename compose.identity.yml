@@ -69,6 +69,9 @@ services:
     environment:
       EXPLORER_MCP_AUTH_TOKEN: ""
       MYARCHITEC_MCP_AUTH_TOKEN: ""
+      # The deliverables relay only sends a static token, which Argos Architect refuses here: no link
+      # rather than one that always fails. The views themselves stay on.
+      KEX_UI_A2UI_AUDIT_REPORTS_UPSTREAM_URL: ""
       # Keyed map kex.mcp.tokens.<name>.* merges cleanly across overlays (e.g. compose.identity.yml + compose.rag.yml)
       # without replacing the positional kex.mcp.bearer-tokens list.
       KEX_MCP_TOKENS_EXPLORER_URLPREFIX: http://explorer:8080
