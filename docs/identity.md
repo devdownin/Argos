@@ -29,7 +29,7 @@ docker compose -f compose.yml -f compose.identity.yml -f compose.alerts.yml up -
 docker compose -f compose.yml -f compose.identity.yml -f compose.alerts.yml run --rm alert-demo
 ```
 
-The base file still asks for `EXPLORER_MCP_AUTH_TOKEN` and `KEX_AGENT_API_KEY`. With the identity
+The base file still asks for `EXPLORER_MCP_AUTH_TOKEN`, `MYARCHITECT_MCP_AUTH_TOKEN` and `KEX_AGENT_API_KEY`. With the identity
 overlay the Argos Explorer and Argos Architect tokens are blanked in the containers; `KEX_AGENT_API_KEY` remains
 the console's key for a person.
 

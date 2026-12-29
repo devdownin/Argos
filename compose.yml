@@ -69,11 +69,13 @@ services:
   myarchitect:
     image: ${MYARCHITECT_IMAGE:-ghcr.io/devdownin/myarchitect:latest}
     command: ["mcp", "--profile", "read-only", "--transport", "streamable-http", "--host", "0.0.0.0",
-              "--port", "8090", "--path", "/mcp", "--serve-reports", "/audit-output"]
+              "--port", "8090", "--path", "/mcp",
+              "--allowed-hosts", "myarchitect:8090,localhost:8090,127.0.0.1:8090",
+              "--serve-reports", "/audit-output"]
     ports:
       - "${BIND_ADDR:-127.0.0.1}:${MYARCHITECT_PORT:-8090}:8090"
     environment:
-      MYARCHITEC_MCP_AUTH_TOKEN: ${MYARCHITECT_MCP_AUTH_TOKEN:-}
+      MYARCHITEC_MCP_AUTH_TOKEN: ${MYARCHITECT_MCP_AUTH_TOKEN:?set it in .env (openssl rand -hex 32)}
     volumes:
       # The repository to describe. The examples folder holds a catalog-info.yaml to start with.
       - ${ARGOS_TARGET:-./examples}:/target:ro
@@ -118,7 +120,7 @@ services:
       KAFKA_EXPLORER_URL: http://explorer:8080
       EXPLORER_MCP_AUTH_TOKEN: ${EXPLORER_MCP_AUTH_TOKEN}
       MYARCHITEC_MCP_URL: http://myarchitect:8090
-      MYARCHITEC_MCP_AUTH_TOKEN: ${MYARCHITECT_MCP_AUTH_TOKEN:-}
+      MYARCHITEC_MCP_AUTH_TOKEN: ${MYARCHITECT_MCP_AUTH_TOKEN}
     volumes:
       - kex_state:/var/lib/kex
     healthcheck:
