@@ -29,12 +29,13 @@ Vous pouvez utiliser le même fournisseur pour les deux services ou les panacher
 
 ## 2. Recettes `.env` prêtes à l'emploi
 
-Commencez par copier le modèle et générer les deux jetons de sécurité obligatoires :
+Commencez par copier le modèle et générer les trois jetons de sécurité obligatoires :
 
 ```bash
 cp .env.example .env
 # Renseigner dans .env :
 # EXPLORER_MCP_AUTH_TOKEN=$(openssl rand -hex 32)
+# MYARCHITECT_MCP_AUTH_TOKEN=$(openssl rand -hex 32)
 # KEX_AGENT_API_KEY=$(openssl rand -hex 32)
 ```
 

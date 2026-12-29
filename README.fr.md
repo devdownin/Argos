@@ -202,7 +202,7 @@ ARGOS Portal héberge les marques officielles et jetons UI partagés dans [`ui/d
 
 ```bash
 git clone https://github.com/devdownin/Argos.git && cd Argos
-cp .env.example .env        # renseigner EXPLORER_MCP_AUTH_TOKEN, KEX_AGENT_API_KEY et la clé LLM
+cp .env.example .env        # renseigner EXPLORER_MCP_AUTH_TOKEN, MYARCHITECT_MCP_AUTH_TOKEN, KEX_AGENT_API_KEY et la clé LLM
 docker compose up -d
 ```
 
