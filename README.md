@@ -247,6 +247,7 @@ docker compose -f compose.yml -f compose.identity.yml -f compose.alerts.yml -f c
 ```
 
 - **Supervision loop activation:** Every phase of the design-to-runtime supervision loop ships **disabled by default**. Follow [`docs/supervision-loop.md`](docs/supervision-loop.md) to enable manifest reception, architecture reconciliation, proposal approval, and Explorer metric sync. *(Note: as documented there, the full loop has not yet been replayed end-to-end on the starter Compose stack.)*
+- **Richer answers, on by default here:** Argos Supervisor shows tool results as tables and charts below its chat answers, with links to Argos Explorer. Set `KEX_UI_A2UI_EXPLORER_BASE_URL` when Explorer is not on `localhost`, or `KEX_UI_A2UI_ENABLED=false` for text only.
 - **RAG knowledge loop:** [`docs/rag-sync.md`](docs/rag-sync.md) details `myarchitec rag-export`, event-driven sync on `argos.manifests.published`, post-mortem/runbook feedback export, and `STALE`/`MISSING` freshness checks.
 - **Reference examples:**
   - [`examples/catalog-info.yaml`](examples/catalog-info.yaml) — component identity (`order-service`).

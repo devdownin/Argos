@@ -57,7 +57,7 @@ flowchart TB
     KAFKA -- "argos.manifests.published" --> RAG
     KAFKA <--> EXP
 
-    EXP -- "MCP read-only (41+ tools)" --> SUP
+    EXP -- "MCP read-only (41 tools)" --> SUP
     SUP -- "POST /api/mcp/metrics/reconcile" --> EXP
     RAG -- "MCP read-only + /api/sources/argos-freshness" --> SUP
     SUP -- "CLOSED postmortems &amp; APPROVED runbooks" --> RAG

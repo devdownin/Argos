@@ -247,6 +247,7 @@ docker compose -f compose.yml -f compose.identity.yml -f compose.alerts.yml -f c
 ```
 
 - **Activation de la boucle de supervision :** Chaque étape arrive **désactivée par défaut**. Suivez [`docs/supervision-loop.md`](docs/supervision-loop.md) pour activer la réception des manifestes, la réconciliation d'architecture, les propositions et la synchronisation vers Explorer. *(Note : comme documenté dans ce guide, la boucle complète n'a pas encore été rejouée de bout en bout sur la pile de démarrage.)*
+- **Réponses plus riches, actives par défaut ici :** Argos Supervisor montre les résultats d'outils en tableaux et en courbes sous ses réponses, avec des liens vers Argos Explorer. Renseignez `KEX_UI_A2UI_EXPLORER_BASE_URL` si Explorer n'est pas sur `localhost`, ou `KEX_UI_A2UI_ENABLED=false` pour du texte seul.
 - **Boucle de connaissance RAG :** [`docs/rag-sync.md`](docs/rag-sync.md) détaille `myarchitec rag-export`, la synchronisation sur `argos.manifests.published`, le retour d'expérience post-mortem/runbook et les alertes de fraîcheur `STALE`/`MISSING`.
 - **Exemples de référence :**
   - [`examples/catalog-info.yaml`](examples/catalog-info.yaml) — identité d'un composant (`order-service`).
