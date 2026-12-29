@@ -10,7 +10,7 @@
 # Argos RAG API   http://localhost:8089   (/mcp, /swagger-ui.html)
 services:
   spectra-data-init:
-    image: ${SPECTRA_IMAGE_NAMESPACE:-compagnonsdudev}/spectrallm:${SPECTRA_IMAGE_TAG:-0.22.0}
+    image: ${SPECTRA_IMAGE_NAMESPACE:-compagnonsdudev}/spectrallm:${SPECTRA_IMAGE_TAG:-0.30.0}
     user: root
     volumes:
       - spectra_data:/app/data
@@ -34,7 +34,7 @@ services:
     restart: unless-stopped
 
   spectra-models:
-    image: ${SPECTRA_IMAGE_NAMESPACE:-compagnonsdudev}/spectrallm:${SPECTRA_IMAGE_TAG:-0.22.0}
+    image: ${SPECTRA_IMAGE_NAMESPACE:-compagnonsdudev}/spectrallm:${SPECTRA_IMAGE_TAG:-0.30.0}
     depends_on:
       spectra-data-init:
         condition: service_completed_successfully
@@ -98,7 +98,7 @@ services:
 
   # Service name kept as `spectra-api`: the frontend image's nginx.conf proxies /api/ to spectra-api:8080.
   spectra-api:
-    image: ${SPECTRA_IMAGE_NAMESPACE:-compagnonsdudev}/spectrallm:${SPECTRA_IMAGE_TAG:-0.22.0}
+    image: ${SPECTRA_IMAGE_NAMESPACE:-compagnonsdudev}/spectrallm:${SPECTRA_IMAGE_TAG:-0.30.0}
     ports:
       - "${BIND_ADDR:-127.0.0.1}:${SPECTRA_API_PORT:-8089}:8080"
     depends_on:
@@ -118,6 +118,8 @@ services:
       SPECTRA_LLM_EMBEDDING_FILE: ${LLM_EMBED_MODEL_FILE:-embed.gguf}
       SPECTRA_MCP_ENABLED: "true"
       SPECTRA_API_KEY: ${SPECTRA_API_KEY:?set it in .env (openssl rand -hex 32)}
+      # Browser origins allowed on the UI: set it when the UI is served over HTTPS or from another host.
+      SPECTRA_CORS_ALLOWED_ORIGIN_PATTERNS: ${SPECTRA_CORS_ALLOWED_ORIGIN_PATTERNS:-http://localhost:*,http://127.0.0.1:*}
       SPECTRA_STARTUP_AUTO_INSTALL_MODELS: ${SPECTRA_AUTO_INSTALL_MODELS:-true}
       # Read Argos Architect deliverables (/audit-output/rag) and Argos Supervisor feedback (/rag-feedback)
       SPECTRA_SOURCES_LOCAL_ROOTS: /app/sources,/audit-output,/rag-feedback
@@ -140,7 +142,7 @@ services:
     restart: unless-stopped
 
   spectra-frontend:
-    image: ${SPECTRA_IMAGE_NAMESPACE:-compagnonsdudev}/spectrallm-frontend:${SPECTRA_IMAGE_TAG:-0.22.0}
+    image: ${SPECTRA_IMAGE_NAMESPACE:-compagnonsdudev}/spectrallm-frontend:${SPECTRA_IMAGE_TAG:-0.30.0}
     ports:
       - "${BIND_ADDR:-127.0.0.1}:${SPECTRA_UI_PORT:-8088}:80"
     depends_on:
