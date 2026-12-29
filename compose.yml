@@ -69,7 +69,10 @@ services:
   myarchitect:
     image: ${MYARCHITECT_IMAGE:-ghcr.io/devdownin/myarchitect:latest}
     command: ["mcp", "--profile", "read-only", "--transport", "streamable-http", "--host", "0.0.0.0",
-              "--port", "8090", "--path", "/mcp", "--serve-reports", "/audit-output"]
+              "--port", "8090", "--path", "/mcp", "--serve-reports", "/audit-output",
+              # The everyday tools only: each one offered costs tokens on every message to the model.
+              # "all" brings back the rest (AST, debt hotspots, audit comparison, dependency graph...).
+              "--toolsets", "${MYARCHITECT_TOOLSETS:-essential,argos,kafka}"]
     ports:
       - "${BIND_ADDR:-127.0.0.1}:${MYARCHITECT_PORT:-8090}:8090"
     environment:
@@ -119,6 +122,16 @@ services:
       EXPLORER_MCP_AUTH_TOKEN: ${EXPLORER_MCP_AUTH_TOKEN}
       MYARCHITEC_MCP_URL: http://myarchitect:8090
       MYARCHITEC_MCP_AUTH_TOKEN: ${MYARCHITECT_MCP_AUTH_TOKEN:-}
+      # Long tool results are cut at 12,000 characters: the rest stays readable page by page, for an hour.
+      KEX_AGENT_HARNESS_RESULTS_ENABLED: ${KEX_AGENT_HARNESS_RESULTS_ENABLED:-true}
+      # Tables and charts under the answers, and Argos Architect's deliverables opened through the console.
+      KEX_UI_A2UI_ENABLED: ${KEX_UI_A2UI_ENABLED:-true}
+      KEX_UI_A2UI_AUDIT_REPORTS_UPSTREAM_URL: http://myarchitect:8090/reports/
+      KEX_UI_A2UI_AUDIT_REPORTS_SIGNING_KEY: ${KEX_UI_A2UI_AUDIT_REPORTS_SIGNING_KEY:-}
+      # Topics named in the code (Argos Architect) against the cluster (Argos Explorer), read-only.
+      KEX_AGENT_KAFKA_TOPOLOGY_CROSSCHECK_ENABLED: ${KEX_AGENT_KAFKA_TOPOLOGY_CROSSCHECK_ENABLED:-true}
+      # Encrypts the MCP servers added in the console. Empty: they are lost when the container restarts.
+      KEX_MCP_STORAGE_KEY: ${KEX_MCP_STORAGE_KEY:-}
     volumes:
       - kex_state:/var/lib/kex
     healthcheck:
