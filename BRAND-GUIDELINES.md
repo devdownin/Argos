@@ -84,8 +84,9 @@ Every ARGOS repository README renders its light/dark adaptive brand mark using `
 
 ## 4. Editorial & Visual Honesty Standards
 
-1. **Two-level README structure:** Lead with **Product Discovery** (Hero, Overview, Challenge, Vision, Capabilities, Use Cases, Why ARGOS, Ecosystem) before **Technical Discovery** (Architecture, Screenshots, Quick Start, Configuration, Stack, Roadmap, Documentation, Contributing, License).
-2. **Real screenshots only:** Embed only authentic captures of running applications (preferring adaptive `<picture>` light/dark pairs where both exist). Never fabricate concept mockups or depict unimplemented UI.
-3. **Verified architecture diagrams only:** Every solid arrow in a Mermaid diagram must correspond to code or Compose wiring verified in the repositories. Mark future integrations with dashed arrows and an explicit `(Planned)` label.
-4. **Honest naming of technical bricks:** Present **AMIS** as the Monitoring Integration Service built inside Argos Supervisor (`AS-SUP`), never as a separate user application.
-5. **Syncing brand copies:** Update source assets in `Argos/ui/` and synchronize downstream copies using [`ui/check_ui.py`](ui/check_ui.py) — never hand-edit synchronized copies.
+1. **The product first:** A product README or site opens on the problem its user has and what the product does about it, then shows it, then explains how to run it. Technical detail follows. The structure belongs to the product: do not copy the section list of a sibling repository.
+2. **The suite once:** The suite is presented in full in this repository only. Elsewhere it is a reminder of one or two sentences with a link here, never the list of applications, their table or the design-to-runtime diagram. A sibling is named where the product really uses it.
+3. **Real screenshots only:** Embed only authentic captures of running applications (preferring adaptive `<picture>` light/dark pairs where both exist). Never fabricate concept mockups or depict unimplemented UI.
+4. **Verified architecture diagrams only:** Every solid arrow in a Mermaid diagram must correspond to code or Compose wiring verified in the repositories. Mark future integrations with dashed arrows and an explicit `(Planned)` label.
+5. **Honest naming of technical bricks:** Present **AMIS** as the Monitoring Integration Service built inside Argos Supervisor (`AS-SUP`), never as a separate user application.
+6. **Syncing brand copies:** Update source assets in `Argos/ui/` and synchronize downstream copies using [`ui/check_ui.py`](ui/check_ui.py) — never hand-edit synchronized copies.

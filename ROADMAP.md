@@ -22,7 +22,7 @@ This roadmap tracks verified capabilities across all six ARGOS applications and 
 | **Implemented** | Closed 10-metric Prometheus ENF vocabulary evaluation (read-only) & 7 `kex_argos_*` Prometheus alert rules | `AS-SUP`, `AS-PTL` |
 | **Implemented** | OAuth 2.1 `client_credentials` service identities (Keycloak dev overlay) & Alertmanager investigation webhook intake | `AS-PTL`, `AS-EXP`, `AS-ARC`, `AS-SUP` |
 | **Implemented** | Bidirectional knowledge loop: `argos-rag-doc/v1` Markdown export, Kafka manifest sync, `CLOSED` post-mortem & `APPROVED` runbook feedback, `STALE`/`MISSING` doc freshness checks | `AS-ARC`, `AS-RAG`, `AS-SUP`, `AS-PTL` |
-| **Implemented** | Cross-repository shared UI design system (`ui/` v1.0.0) & canonical contract schema suite (`contracts/`) | `AS-PTL` & all apps |
+| **Implemented** | Cross-repository shared UI design system (`ui/` v1.1.0) & canonical contract schema suite (`contracts/`) | `AS-PTL` & all apps |
 | **In Progress** | Full end-to-end starter-stack replay of the complete supervision loop & automatic `UNAVAILABLE`/`SOURCE_LOST` managed metric state transitions | `AS-PTL`, `AS-EXP`, `AS-SUP` |
 | **Planned** | Continuous conformance evaluation correlating runtime drift with deployments and grading findings `L0`–`L4` | `AS-SUP`, `AS-EXP` |
 | **Planned** | Ed25519-signed runtime evidence returned from Argos Supervisor to Argos Architect for fact-based architecture reviews | `AS-SUP` → `AS-ARC` |
