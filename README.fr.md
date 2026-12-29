@@ -262,7 +262,7 @@ docker compose -f compose.yml -f compose.identity.yml -f compose.alerts.yml -f c
 | **Orchestration** | Docker Compose v2 (`compose.yml`, `compose.identity.yml`, `compose.alerts.yml`, `compose.prometheus.yml`, `compose.rag.yml`) |
 | **Contrats canoniques** | JSON Schema Draft 2020-12 (`contracts/`), vecteurs SHA-256 RFC 8785 JCS, schéma frontmatter YAML (`argos-rag-doc/v1`) |
 | **Socle UI partagé** | Variables CSS sans framework (`ui/tokens.json` → `ui/dist/argos.css`), SVG standards, icônes Lucide, polices Inter & JetBrains Mono, build & vérificateur Python (`ui/build.py`, `ui/check_ui.py`) |
-| **Services d'infrastructure** | Apache Kafka `4.4.0` (KRaft), Nginx (`stable-alpine`), Keycloak `26.8.2` (surcouche dev), Prometheus `v3.2.1`, Alertmanager, Qdrant `v1.20.3`, serveur `llama.cpp` |
+| **Services d'infrastructure** | Apache Kafka `4.4.0` (KRaft), Nginx (`stable-alpine`), Keycloak `26.8.2` (surcouche dev), Prometheus `v3.2.1`, Alertmanager, Qdrant `v1.21.0`, serveur `llama.cpp` |
 | **Validation CI** | Suite Python 3 (`scripts/validate-stack.py`, `ui/tests/test_ui.py`) & GitHub Actions |
 
 ---
