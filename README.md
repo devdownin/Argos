@@ -38,6 +38,10 @@ Its core promise is direct: **verify that what runs in production matches what t
 
 ---
 
+> This repository is the one place where the suite is presented as a whole. Each application's own README presents that product, and each one works without the others.
+
+---
+
 ## The Challenge
 
 Modern distributed environments — microservices, Java and .NET workloads, Kubernetes clusters, hybrid cloud topologies, and event-driven Kafka backbones — suffer from a structural disconnect:
@@ -182,7 +186,7 @@ ARGOS Portal hosts the official brand marks and shared UI tokens in [`ui/dist/br
 | <picture><source media="(prefers-color-scheme: dark)" srcset="ui/dist/brand/portal-dark.svg"><img src="ui/dist/brand/portal.svg" alt="Argos Portal" width="56"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="ui/dist/brand/architect-dark.svg"><img src="ui/dist/brand/architect.svg" alt="Argos Architect" width="56"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="ui/dist/brand/explorer-dark.svg"><img src="ui/dist/brand/explorer.svg" alt="Argos Explorer" width="56"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="ui/dist/brand/supervisor-dark.svg"><img src="ui/dist/brand/supervisor.svg" alt="Argos Supervisor" width="56"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="ui/dist/brand/rag-dark.svg"><img src="ui/dist/brand/rag.svg" alt="Argos RAG" width="56"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="ui/dist/brand/pocket-dark.svg"><img src="ui/dist/brand/pocket.svg" alt="Argos Pocket" width="56"></picture> |
 | `#0866C6` | `#00B4D8` | `#008BF8` | `#F38D18` | `#6D4AFF` | `#9D2466` |
 
-> Live application UI screenshots are published in each product repository ([Argos Architect](https://github.com/devdownin/myarchitect#screenshots--demonstrations), [Argos Explorer](https://github.com/devdownin/Kafkaexplorer#screenshots--demonstrations), [Argos Supervisor](https://github.com/devdownin/Kex-anHarness#screenshots--demonstrations), [Argos RAG](https://github.com/devdownin/SpectraLLM#screenshots--demonstrations), [Argos Pocket](https://github.com/devdownin/kex-pocket#screenshots--demonstrations)). See [`BRAND-GUIDELINES.md`](BRAND-GUIDELINES.md) for the complete visual specification.
+> Live application UI screenshots are published in each product repository ([Argos Architect](https://github.com/devdownin/myarchitect#what-you-get), [Argos Explorer](https://github.com/devdownin/Kafkaexplorer#a-guided-tour), [Argos Supervisor](https://github.com/devdownin/Kex-anHarness#from-alert-to-action), [Argos RAG](https://github.com/devdownin/SpectraLLM#screenshots--demonstrations), [Argos Pocket](https://github.com/devdownin/kex-pocket#screenshots--demonstrations)). See [`BRAND-GUIDELINES.md`](BRAND-GUIDELINES.md) for the complete visual specification.
 
 ---
 
@@ -320,5 +324,5 @@ Contributions to the stack overlays, canonical contracts, shared UI base, and do
 
 ## License & Project Status
 
-- **Status:** Active open-source development. Core stack overlays, canonical contracts, shared UI base (`ui/` v1.0.0), and supervision loop building blocks are implemented and CI-verified; continuous L0–L4 conformance and signed evidence return are planned.
+- **Status:** Active open-source development. Core stack overlays, canonical contracts, shared UI base (`ui/` v1.1.0), and supervision loop building blocks are implemented and CI-verified; continuous L0–L4 conformance and signed evidence return are planned.
 - **License:** [GNU General Public License v3.0](LICENSE) (`GPL-3.0`), [`ui/`](ui/README.md) included. Each ARGOS application repository retains its own license (GPL-3.0 or AGPL-3.0).

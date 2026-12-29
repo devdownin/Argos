@@ -152,6 +152,10 @@ nav.topbar a:hover { color: var(--text); }
   nav.topbar .links a:not(.cta) { display: none; }
   .menu-btn { display: inline-flex; }
 }
+@media (max-width: 560px) {
+  nav.topbar .links .cta { display: none; }
+  main table, section table { display: block; overflow-x: auto; }
+}
 
 dialog.portal-drawer {
   inset: 0; width: auto; height: auto; max-width: none; max-height: none;
