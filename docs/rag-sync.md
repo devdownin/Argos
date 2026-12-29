@@ -61,6 +61,13 @@ anti-secrets obligatoire). Il suffit donc de poser `SPECTRA_API_KEY` dans `.env`
 docker compose -f compose.yml -f compose.rag.yml -f compose.prometheus.yml up -d
 ```
 
+**Depuis Argos RAG 0.22.0.** La pile utilise la 0.30.0, première version à écouter
+`argos.manifests.published` et à lire les en-têtes `argos-rag-doc/v1`. Sauvegardez d'abord les
+volumes `spectra_data` et `spectra_qdrant`. Les documents déjà indexés reçoivent leur composant et
+leur commit à la première synchronisation de leur source : lancez les scripts ci-dessous avec
+`--sync`, ou attendez l'intervalle de la source. Si l'interface est servie en HTTPS ou depuis un
+autre hôte que `localhost`, renseignez `SPECTRA_CORS_ALLOWED_ORIGIN_PATTERNS` dans `.env`.
+
 ## 3. Enregistrer les sources synchronisées dans Argos RAG
 
 Une seule fois (les scripts sont idempotents et peuvent partager la même collection

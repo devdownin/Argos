@@ -8,6 +8,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import yaml
@@ -117,6 +118,28 @@ def validate_shell_scripts() -> None:
     print(f"OK: {len(scripts)} shell scripts syntax-checked")
 
 
+def validate_rag_source_scripts() -> None:
+    """--sync must reach the source that is already registered, whatever its position in the list."""
+    sources = json.dumps([
+        {"id": "architect-id", "name": "A", "config": {"rootPath": "/audit-output/rag"}, "lastRun": {"id": "run-1"}},
+        {"id": "feedback-id", "name": "F", "config": {"rootPath": "/rag-feedback"}, "lastRun": {"id": "run-2"}},
+    ], separators=(",", ":"))
+    with tempfile.TemporaryDirectory() as tmp:
+        calls = Path(tmp) / "calls"
+        curl = Path(tmp) / "curl"
+        curl.write_text('#!/bin/sh\necho "$*" >> "$CALLS"\ncase "$*" in *POST*) ;; *) printf %s "$SOURCES" ;; esac\n',
+                        encoding="utf-8")
+        curl.chmod(0o755)
+        env = {**os.environ, "PATH": f"{tmp}{os.pathsep}{os.environ['PATH']}", "CALLS": str(calls),
+               "SOURCES": sources, "SPECTRA_API_KEY": "ci-spectra-api-key"}
+        for name, source_id in (("architect", "architect-id"), ("feedback", "feedback-id")):
+            script = ROOT / f"stack/rag/register-{name}-source.sh"
+            res = subprocess.run(["sh", str(script), "--sync"], capture_output=True, text=True, env=env)
+            if res.returncode or f"/api/sources/{source_id}/sync" not in calls.read_text(encoding="utf-8"):
+                raise SystemExit(f"{script.name} --sync did not reach the existing source:\n{res.stdout}{res.stderr}")
+    print("OK: RAG source scripts resync an existing source")
+
+
 def validate_compose() -> None:
     if not shutil.which("docker"):
         print("SKIP: docker not installed")
@@ -169,6 +192,7 @@ def main() -> int:
     validate_contracts()
     validate_prometheus_rules()
     validate_shell_scripts()
+    validate_rag_source_scripts()
     validate_compose()
     return 0
 

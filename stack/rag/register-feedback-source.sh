@@ -30,7 +30,9 @@ fi
 EXISTING=$(curl -fsS -H "X-API-Key: ${SPECTRA_API_KEY}" "${API_URL}/api/sources")
 if printf '%s' "$EXISTING" | grep -q "\"rootPath\":\"${ROOT_PATH}\""; then
   echo "[argos-rag] synchronized feedback source for root '${ROOT_PATH}' already exists"
-  SOURCE_ID=$(printf '%s' "$EXISTING" | sed -n "s/.*\"id\":\"\([^\"]*\)\"[^}]*\"rootPath\":\"${ROOT_PATH}\".*/\1/p" | head -n 1)
+  # One source per line: ROOT_PATH contains '/', so it is matched by grep -F, never inside a sed pattern.
+  SOURCE_ID=$(printf '%s' "$EXISTING" | awk '{gsub(/\{"id":"/, "\n&")} 1' \
+    | grep -F "\"rootPath\":\"${ROOT_PATH}\"" | sed -n 's/^{"id":"\([^"]*\)".*/\1/p' | head -n 1)
 else
   PAYLOAD=$(cat <<JSON
 {
